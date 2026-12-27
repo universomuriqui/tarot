@@ -1,1 +1,0 @@
-var e=.7,t=1.2;function n(n){let r=[];for(let i of n){let n=Math.abs((i.rot%180+180)%180-90)<45,a=(n?t:e)/2-.02,o=(n?e:t)/2-.02,s=i.x*e,c=-i.y*t,l=[s-a,c-o,s+a,c+o],u=0;for(let e of r)e.a[0]<l[2]&&e.a[2]>l[0]&&e.a[1]<l[3]&&e.a[3]>l[1]&&(u=Math.max(u,e.camada+1));r.push({x:s,z:c,ry:i.rot*Math.PI/180+(i.inv?Math.PI:0),camada:u,a:l})}return r}export{e as n,n as r,t};
