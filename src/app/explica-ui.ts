@@ -42,10 +42,7 @@ export function blocoResposta(a: App): HTMLElement | null {
   return h('section', { class: 'para-voce' + (novo ? ' entra' : ''), style: novo ? `--ja:${Math.round(ja)}ms` : '' }, h('h2', null, 'Resposta para você'), h('p', { class: 'trouxe' }, r.trouxe), s.pergunta && s.guardaPergunta ? h('details', null, h('summary', null, 'Nas suas palavras'), h('p', { style: 'overflow-wrap:anywhere' }, s.pergunta)) : null, h('div', null, bt('Mudar o que contei', () => a.contarDaMesa(), 'fio', { 'data-k': 'mudar-contei' })), ...r.partes.map((t, i) => { const p = m.postas.find((x) => x.casa === t.casas[0])!; return h('button', { type: 'button', class: 'parte-r', style: `--i:${i}`, 'data-frase': t.id, 'aria-pressed': a.acesa === t.id ? 'true' : 'false', onclick: () => void a.acender(t) }, h('img', { src: url(p.id), alt: '', class: p.inv ? 'inv' : '', width: 224, height: 384 }), h('span', null, h('b', null, t.titulo!), h('span', null, t.texto))); }),
     r.cruzamentos.length ? h('section', { class: 'frases' },
       h('h3', null, 'Para conferir na sua história'),
-      ...r.cruzamentos.map((t) => h('button', {
-        type: 'button', class: 'frase c-sugere', 'data-frase': t.id,
-        'aria-pressed': a.acesa === t.id ? 'true' : 'false', onclick: () => void a.acender(t),
-      }, icone('sugere'), h('span', null, h('b', null, t.titulo!), h('br'), t.texto)))) : null,
+      ...r.cruzamentos.map((t) => trecho(a, t, false))) : null,
     r.passo ? h('div', { class: 'parte passo', style: `--i:${r.partes.length}` }, h('h3', null, 'Um passo possível'), h('p', null, r.passo.texto), h('p', { class: 'nota' }, r.passo.porque + '.'), s.passo ? h('p', { class: 'c-contou combinado' }, icone('certo'), h('span', null, `Combinado: ${s.passo.quando ? s.passo.quando + ', ' : ''}${s.passo.texto}`)) : bt('Combinar este passo', () => combinar(a, r.passo!.texto, r.passo!.casas[0]), 'cheio')) : null,
     r.reconhecidas.length || r.recusadas.length ? h('p', { class: 'nota' }, [r.reconhecidas.length ? `Você se reconheceu em ${r.reconhecidas.map(nm).join(', ')}, e isso veio para a frente.` : '', r.recusadas.length ? `Tirei daqui o que você recusou em ${r.recusadas.map(nm).join(', ')}.` : ''].filter(Boolean).join(' ')) : h('p', { class: 'nota' }, 'Marque “faz sentido” ou “não é isso” nas cartas. Esta resposta se refaz com as suas marcas.'));
 }

@@ -15,6 +15,8 @@ Base: `evolution/premium-v1`, commit `c7aee971a20d66a85ae14aa7f52a6b6923afbeee`,
 - Validação da base: 78 cartas, 59.710 palavras, 704 perguntas, zero problemas relatados pelos validadores.
 - Navegador virtual, conversa 2D: 25 de 25 verificações, sem falhas.
 - Navegador virtual, conversa 3D: 25 de 25 verificações funcionais; a suíte marcou um aviso do renderizador (KHR_parallel_shader_compile indisponível no SwiftShader). Não equivale a validação em aparelho físico.
+- Integridade: 18 de 18 verificações funcionais; o mesmo aviso gráfico foi registrado.
+- A primeira prova de telas encontrou uma colisão de navegação com os novos cruzamentos. A correção reaproveitou o componente de trechos, incluindo o botão que mostra a origem. Após a correção, build, 165 testes e prova de 38 telas a 390×844 passaram sem falhas. Os testes 3D acima foram feitos antes dessa correção exclusivamente de apresentação.
 
 ## Limites e próximos passos
 
