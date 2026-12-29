@@ -1,0 +1,16 @@
+// Grava as faces: ?ids=todas|p|m14,m08|verso&w=700&salva=1  (só no servidor de desenvolvimento)
+import * as THREE from 'three';
+import '@fontsource/grenze-gotisch/600.css'; import '@fontsource/grenze/500.css';
+import { Prensa } from '../src/gravura/prensa'; import { FICHAS, TODAS, carregar, montarCarta } from '../src/cartas'; import { CARTA, costas, face } from '../src/gravura/face'; import { verso } from '../src/gravura/verso';
+const q = new URLSearchParams(location.search), ped = q.get('ids') ?? 'todas', W = +(q.get('w') ?? 700), H = Math.round((W * 120) / 70), salva = q.has('salva'); let ids = ped === 'todas' ? ['verso', ...TODAS] : ped.length === 1 ? TODAS.filter((i) => i[0] === ped) : ped.split(',');
+await Promise.all([document.fonts.load('600 40px "Grenze Gotisch"'), document.fonts.load('500 40px "Grenze"')]);
+const k = W / 70, aw = Math.round(63 * k), ah = Math.round(104 * k), r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setPixelRatio(1); const pr = new Prensa(r), anc: Record<string, [string, number, number, number][]> = {}; let bytes = 0; const t0 = performance.now();
+const manda = async (nome: string, corpo: Blob | string) => { if (!salva) return; const x = await fetch('/__assar/' + nome, { method: 'POST', body: corpo }); if (!x.ok) throw new Error(nome + ' ' + x.status); };
+const blob = (c: HTMLCanvasElement, ql: number) => new Promise<Blob>((s) => c.toBlob((b) => s(b!), 'image/webp', ql));
+for (const id of ids) { try {
+  const v = id === 'verso'; if (!v && !(await carregar(id).catch(() => false))) { console.warn('sem cena ' + id); continue; } const c = v ? verso() : await montarCarta(id); c.ir(1); const i = 2 * 7, w = v ? Math.round((70 - i) * k) : aw, h = v ? Math.round((120 - i) * k) : ah; r.setSize(w, h); pr.imprimir(c, null, w, h, { ss: 2, semente: v ? 3 : id.charCodeAt(0) + +id.slice(1) });
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!; v ? costas(x, W, r.domElement) : face(x, W, id, r.domElement); if (ids.length <= 8) document.body.append(cv);
+  if (!v) { const cam = c.enquadrar([0, 0], w / h); c.cena.updateMatrixWorld(true); anc[id] = c.ancoras.map((a) => { const p = a.p.clone().applyMatrix4(a.obj.matrixWorld).project(cam), s = a.obj.matrixWorld.getMaxScaleOnAxis(); return [a.nome, +(((p.x * 0.5 + 0.5) * 63 + 3.5) / 70).toFixed(4), +(((0.5 - p.y * 0.5) * 104 + 3.5) / 120).toFixed(4), +Math.min(0.5, (a.r * Math.max(1, Math.min(s, 1))) / c.vista.alt).toFixed(3)]; }); }
+  const b = await blob(cv, v ? 0.9 : 0.8); bytes += b.size; await manda(`cartas/${id}.webp`, b); const m = document.createElement('canvas'); m.width = 224; m.height = 384; const mx = m.getContext('2d')!; mx.imageSmoothingQuality = 'high'; mx.drawImage(cv, 0, 0, 224, 384); const mb = await blob(m, 0.8); bytes += mb.size; await manda(`cartas/mini/${id}.webp`, mb); c.dispor();
+} catch (e) { console.error(id, String((e as Error).stack).slice(0, 500)); } }
+if (salva && Object.keys(anc).length) { await manda('ancoras', JSON.stringify(anc)); if (ped === 'todas') await manda('fichas', JSON.stringify(FICHAS)); } console.warn(`${ids.length} faces, ${(bytes / 1024 / ids.length).toFixed(0)} kB por carta, ${((performance.now() - t0) / 1000).toFixed(1)} s`); document.title = 'pronto';

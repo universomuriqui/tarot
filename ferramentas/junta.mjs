@@ -1,0 +1,4 @@
+// junta provas numa folha: node ferramentas/junta.mjs saida.png colunas largura a.png b.png ...
+import puppeteer from 'puppeteer-core'; import { readFileSync } from 'node:fs';
+const [, , out, cols, larg, ...fs] = process.argv; const b = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }), p = await b.newPage(); await p.setViewport({ width: +larg, height: 400 });
+await p.setContent(`<style>body{margin:0;background:#444;display:grid;grid-template-columns:repeat(${cols},1fr);gap:4px;align-items:start}img{width:100%;display:block}</style>` + fs.map((f) => `<img src="data:image/png;base64,${readFileSync(f).toString('base64')}">`).join('')); await new Promise((r) => setTimeout(r, 300)); await p.screenshot({ path: out, fullPage: true }); await p.close(); await b.disconnect();

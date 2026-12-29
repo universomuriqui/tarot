@@ -1,0 +1,548 @@
+[
+ {
+  "id": "m00",
+  "nome": "O Louco",
+  "segundos": 5.5,
+  "areaMedia": 19.3,
+  "areaMaior": 24.8
+ },
+ {
+  "id": "m01",
+  "nome": "O Mago",
+  "segundos": 6,
+  "areaMedia": 10.8,
+  "areaMaior": 12.9
+ },
+ {
+  "id": "m02",
+  "nome": "A Sacerdotisa",
+  "segundos": 6.5,
+  "areaMedia": 11.5,
+  "areaMaior": 12.9
+ },
+ {
+  "id": "m03",
+  "nome": "A Imperatriz",
+  "segundos": 6.5,
+  "areaMedia": 18.1,
+  "areaMaior": 29.5
+ },
+ {
+  "id": "m04",
+  "nome": "O Imperador",
+  "segundos": 6,
+  "areaMedia": 2,
+  "areaMaior": 4
+ },
+ {
+  "id": "m05",
+  "nome": "O Hierofante",
+  "segundos": 6.5,
+  "areaMedia": 7.4,
+  "areaMaior": 12.8
+ },
+ {
+  "id": "m06",
+  "nome": "Os Enamorados",
+  "segundos": 7,
+  "areaMedia": 15.1,
+  "areaMaior": 29.9
+ },
+ {
+  "id": "m07",
+  "nome": "O Carro",
+  "segundos": 6,
+  "areaMedia": 6.9,
+  "areaMaior": 9.6
+ },
+ {
+  "id": "m08",
+  "nome": "A Força",
+  "segundos": 7,
+  "areaMedia": 6.3,
+  "areaMaior": 8.6
+ },
+ {
+  "id": "m09",
+  "nome": "O Eremita",
+  "segundos": 6,
+  "areaMedia": 10.1,
+  "areaMaior": 16.6
+ },
+ {
+  "id": "m10",
+  "nome": "A Roda da Fortuna",
+  "segundos": 7,
+  "areaMedia": 12.8,
+  "areaMaior": 15.9
+ },
+ {
+  "id": "m11",
+  "nome": "A Justiça",
+  "segundos": 6,
+  "areaMedia": 3.1,
+  "areaMaior": 7.2
+ },
+ {
+  "id": "m12",
+  "nome": "O Enforcado",
+  "segundos": 6.5,
+  "areaMedia": 7.8,
+  "areaMaior": 14.3
+ },
+ {
+  "id": "m13",
+  "nome": "A Morte",
+  "segundos": 6.5,
+  "areaMedia": 20.6,
+  "areaMaior": 29.5
+ },
+ {
+  "id": "m14",
+  "nome": "A Temperança",
+  "segundos": 6,
+  "areaMedia": 17.4,
+  "areaMaior": 20.3
+ },
+ {
+  "id": "m15",
+  "nome": "O Diabo",
+  "segundos": 6,
+  "areaMedia": 10.7,
+  "areaMaior": 15.5
+ },
+ {
+  "id": "m16",
+  "nome": "A Torre",
+  "segundos": 6,
+  "areaMedia": 18,
+  "areaMaior": 21.9
+ },
+ {
+  "id": "m17",
+  "nome": "A Estrela",
+  "segundos": 6.5,
+  "areaMedia": 14.6,
+  "areaMaior": 15.7
+ },
+ {
+  "id": "m18",
+  "nome": "A Lua",
+  "segundos": 6.5,
+  "areaMedia": 13.4,
+  "areaMaior": 17.3
+ },
+ {
+  "id": "m19",
+  "nome": "O Sol",
+  "segundos": 6,
+  "areaMedia": 33.6,
+  "areaMaior": 41.7
+ },
+ {
+  "id": "m20",
+  "nome": "O Julgamento",
+  "segundos": 6.5,
+  "areaMedia": 24.4,
+  "areaMaior": 32.7
+ },
+ {
+  "id": "m21",
+  "nome": "O Mundo",
+  "segundos": 7,
+  "areaMedia": 19.4,
+  "areaMaior": 23.7
+ },
+ {
+  "id": "p01",
+  "nome": "Ás de Paus",
+  "segundos": 6.5,
+  "areaMedia": 15.6,
+  "areaMaior": 16.4
+ },
+ {
+  "id": "p02",
+  "nome": "Dois de Paus",
+  "segundos": 6,
+  "areaMedia": 6.4,
+  "areaMaior": 10
+ },
+ {
+  "id": "p03",
+  "nome": "Três de Paus",
+  "segundos": 6.5,
+  "areaMedia": 16.8,
+  "areaMaior": 18.3
+ },
+ {
+  "id": "p04",
+  "nome": "Quatro de Paus",
+  "segundos": 6,
+  "areaMedia": 13,
+  "areaMaior": 13.7
+ },
+ {
+  "id": "p05",
+  "nome": "Cinco de Paus",
+  "segundos": 5.5,
+  "areaMedia": 27.9,
+  "areaMaior": 30.9
+ },
+ {
+  "id": "p06",
+  "nome": "Seis de Paus",
+  "segundos": 6.5,
+  "areaMedia": 46.3,
+  "areaMaior": 51.6
+ },
+ {
+  "id": "p07",
+  "nome": "Sete de Paus",
+  "segundos": 5.5,
+  "areaMedia": 26.4,
+  "areaMaior": 34.7
+ },
+ {
+  "id": "p08",
+  "nome": "Oito de Paus",
+  "segundos": 4.5,
+  "areaMedia": 16.3,
+  "areaMaior": 21.7
+ },
+ {
+  "id": "p09",
+  "nome": "Nove de Paus",
+  "segundos": 6,
+  "areaMedia": 5.2,
+  "areaMaior": 10
+ },
+ {
+  "id": "p10",
+  "nome": "Dez de Paus",
+  "segundos": 6.5,
+  "areaMedia": 31.2,
+  "areaMaior": 38.8
+ },
+ {
+  "id": "p11",
+  "nome": "Pajem de Paus",
+  "segundos": 6,
+  "areaMedia": 16.6,
+  "areaMaior": 20
+ },
+ {
+  "id": "p12",
+  "nome": "Cavaleiro de Paus",
+  "segundos": 5.5,
+  "areaMedia": 31,
+  "areaMaior": 39.3
+ },
+ {
+  "id": "p13",
+  "nome": "Rainha de Paus",
+  "segundos": 5.5,
+  "areaMedia": 6.2,
+  "areaMaior": 9.6
+ },
+ {
+  "id": "p14",
+  "nome": "Rei de Paus",
+  "segundos": 6.5,
+  "areaMedia": 7.9,
+  "areaMaior": 10
+ },
+ {
+  "id": "c01",
+  "nome": "Ás de Copas",
+  "segundos": 6,
+  "areaMedia": 25.4,
+  "areaMaior": 29.8
+ },
+ {
+  "id": "c02",
+  "nome": "Dois de Copas",
+  "segundos": 5.5,
+  "areaMedia": 17.2,
+  "areaMaior": 23.9
+ },
+ {
+  "id": "c03",
+  "nome": "Três de Copas",
+  "segundos": 5.5,
+  "areaMedia": 16.4,
+  "areaMaior": 19.1
+ },
+ {
+  "id": "c04",
+  "nome": "Quatro de Copas",
+  "segundos": 6,
+  "areaMedia": 10,
+  "areaMaior": 11.3
+ },
+ {
+  "id": "c05",
+  "nome": "Cinco de Copas",
+  "segundos": 6.5,
+  "areaMedia": 7,
+  "areaMaior": 8.3
+ },
+ {
+  "id": "c06",
+  "nome": "Seis de Copas",
+  "segundos": 5.5,
+  "areaMedia": 12.8,
+  "areaMaior": 20
+ },
+ {
+  "id": "c07",
+  "nome": "Sete de Copas",
+  "segundos": 7,
+  "areaMedia": 14.6,
+  "areaMaior": 17.1
+ },
+ {
+  "id": "c08",
+  "nome": "Oito de Copas",
+  "segundos": 6.5,
+  "areaMedia": 15.4,
+  "areaMaior": 19.2
+ },
+ {
+  "id": "c09",
+  "nome": "Nove de Copas",
+  "segundos": 5,
+  "areaMedia": 23.6,
+  "areaMaior": 32.9
+ },
+ {
+  "id": "c10",
+  "nome": "Dez de Copas",
+  "segundos": 6.5,
+  "areaMedia": 18,
+  "areaMaior": 23.7
+ },
+ {
+  "id": "c11",
+  "nome": "Pajem de Copas",
+  "segundos": 5.5,
+  "areaMedia": 14.1,
+  "areaMaior": 18.3
+ },
+ {
+  "id": "c12",
+  "nome": "Cavaleiro de Copas",
+  "segundos": 6,
+  "areaMedia": 31.2,
+  "areaMaior": 35.7
+ },
+ {
+  "id": "c13",
+  "nome": "Rainha de Copas",
+  "segundos": 6,
+  "areaMedia": 18.2,
+  "areaMaior": 20.4
+ },
+ {
+  "id": "c14",
+  "nome": "Rei de Copas",
+  "segundos": 6.5,
+  "areaMedia": 13.9,
+  "areaMaior": 15.9
+ },
+ {
+  "id": "e01",
+  "nome": "Ás de Espadas",
+  "segundos": 5.5,
+  "areaMedia": 14.2,
+  "areaMaior": 23
+ },
+ {
+  "id": "e02",
+  "nome": "Dois de Espadas",
+  "segundos": 7,
+  "areaMedia": 16.9,
+  "areaMaior": 20.1
+ },
+ {
+  "id": "e03",
+  "nome": "Três de Espadas",
+  "segundos": 6,
+  "areaMedia": 7.2,
+  "areaMaior": 8.3
+ },
+ {
+  "id": "e04",
+  "nome": "Quatro de Espadas",
+  "segundos": 7,
+  "areaMedia": 1.8,
+  "areaMaior": 3.5
+ },
+ {
+  "id": "e05",
+  "nome": "Cinco de Espadas",
+  "segundos": 6,
+  "areaMedia": 17.4,
+  "areaMaior": 22.5
+ },
+ {
+  "id": "e06",
+  "nome": "Seis de Espadas",
+  "segundos": 6.5,
+  "areaMedia": 34.6,
+  "areaMaior": 46.9
+ },
+ {
+  "id": "e07",
+  "nome": "Sete de Espadas",
+  "segundos": 6,
+  "areaMedia": 23.3,
+  "areaMaior": 28.1
+ },
+ {
+  "id": "e08",
+  "nome": "Oito de Espadas",
+  "segundos": 6.5,
+  "areaMedia": 12.3,
+  "areaMaior": 14.4
+ },
+ {
+  "id": "e09",
+  "nome": "Nove de Espadas",
+  "segundos": 6.5,
+  "areaMedia": 14,
+  "areaMaior": 22.2
+ },
+ {
+  "id": "e10",
+  "nome": "Dez de Espadas",
+  "segundos": 7,
+  "areaMedia": 16.3,
+  "areaMaior": 25.2
+ },
+ {
+  "id": "e11",
+  "nome": "Pajem de Espadas",
+  "segundos": 6,
+  "areaMedia": 25.8,
+  "areaMaior": 38.4
+ },
+ {
+  "id": "e12",
+  "nome": "Cavaleiro de Espadas",
+  "segundos": 5,
+  "areaMedia": 30.9,
+  "areaMaior": 35.6
+ },
+ {
+  "id": "e13",
+  "nome": "Rainha de Espadas",
+  "segundos": 6,
+  "areaMedia": 5.3,
+  "areaMaior": 8.3
+ },
+ {
+  "id": "e14",
+  "nome": "Rei de Espadas",
+  "segundos": 6,
+  "areaMedia": 9.1,
+  "areaMaior": 13.9
+ },
+ {
+  "id": "o01",
+  "nome": "Ás de Ouros",
+  "segundos": 6,
+  "areaMedia": 8.4,
+  "areaMaior": 13.5
+ },
+ {
+  "id": "o02",
+  "nome": "Dois de Ouros",
+  "segundos": 6.5,
+  "areaMedia": 25.8,
+  "areaMaior": 28.9
+ },
+ {
+  "id": "o03",
+  "nome": "Três de Ouros",
+  "segundos": 7,
+  "areaMedia": 4.6,
+  "areaMaior": 6.4
+ },
+ {
+  "id": "o04",
+  "nome": "Quatro de Ouros",
+  "segundos": 5.5,
+  "areaMedia": 5.9,
+  "areaMaior": 9.9
+ },
+ {
+  "id": "o05",
+  "nome": "Cinco de Ouros",
+  "segundos": 6.5,
+  "areaMedia": 27.4,
+  "areaMaior": 32.9
+ },
+ {
+  "id": "o06",
+  "nome": "Seis de Ouros",
+  "segundos": 6,
+  "areaMedia": 4.5,
+  "areaMaior": 7.7
+ },
+ {
+  "id": "o07",
+  "nome": "Sete de Ouros",
+  "segundos": 6.5,
+  "areaMedia": 11.7,
+  "areaMaior": 17.3
+ },
+ {
+  "id": "o08",
+  "nome": "Oito de Ouros",
+  "segundos": 5,
+  "areaMedia": 3.6,
+  "areaMaior": 4.9
+ },
+ {
+  "id": "o09",
+  "nome": "Nove de Ouros",
+  "segundos": 6,
+  "areaMedia": 7.8,
+  "areaMaior": 13.4
+ },
+ {
+  "id": "o10",
+  "nome": "Dez de Ouros",
+  "segundos": 7,
+  "areaMedia": 7.2,
+  "areaMaior": 12.6
+ },
+ {
+  "id": "o11",
+  "nome": "Pajem de Ouros",
+  "segundos": 6,
+  "areaMedia": 7.9,
+  "areaMaior": 10.9
+ },
+ {
+  "id": "o12",
+  "nome": "Cavaleiro de Ouros",
+  "segundos": 6.5,
+  "areaMedia": 6.1,
+  "areaMaior": 7.1
+ },
+ {
+  "id": "o13",
+  "nome": "Rainha de Ouros",
+  "segundos": 6,
+  "areaMedia": 5.9,
+  "areaMaior": 9.1
+ },
+ {
+  "id": "o14",
+  "nome": "Rei de Ouros",
+  "segundos": 6.5,
+  "areaMedia": 15.8,
+  "areaMaior": 22.4
+ }
+]

@@ -1,0 +1,178 @@
+{
+ "m00": {
+  "titulo": "Nasreddin corta o próprio galho",
+  "cultura": "Turquia, contos de Nasreddin Hodja",
+  "texto": "Nasreddin sobe numa árvore, senta num galho e começa a cortá-lo. Um homem que passa avisa que ele vai cair. Ele não responde e continua. Cai junto com o galho, levanta e corre atrás do homem: quem soube da queda também deve saber da morte dele.",
+  "liga": "Nos dois, alguém avança para uma queda que outro já viu. Na carta o tombo não acontece e o cão talvez avise; aqui ele acontece e vira piada.",
+  "fonte": "The Turkish Jester, or the Pleasantries of Cogia Nasr Eddin Efendi, conto do galho, tradução de George Borrow (1884)",
+  "url": "https://www.gutenberg.org/cache/epub/16244/pg16244.txt"
+ },
+ "m01": {
+  "titulo": "A placa de esmeralda de Hermes",
+  "cultura": "Tradição hermética medieval",
+  "texto": "Uma lenda conta que Alexandre, o Grande, achou o túmulo de Hermes numa caverna. Ali havia uma placa de esmeralda com treze frases. Uma dizia que o de baixo é como o de cima. Outra mandava subir da terra ao céu, descer de novo e unir as duas forças.",
+  "liga": "O alto e o chão se ligam por um trabalho, na placa e na carta. Na placa isso é uma frase enigmática; na carta é um gesto, diante de ferramentas comuns.",
+  "fonte": "Tábua de Esmeralda, frases 2 e 8, em H. S. Redgrove, Alchemy: Ancient and Modern, § 30",
+  "url": "https://www.gutenberg.org/cache/epub/43240/pg43240.txt"
+ },
+ "m02": {
+  "titulo": "O manto de Ísis em Saís",
+  "cultura": "Egito antigo, contado por um autor grego",
+  "texto": "Na cidade egípcia de Saís havia uma estátua de Atena, que ali era vista como Ísis. Plutarco registrou a inscrição: ela é tudo o que foi, é e será, e nenhum mortal ergueu seu manto. Para ele, isso mostrava que os sacerdotes ensinavam por enigmas.",
+  "liga": "Um pano separa quem olha daquilo que ainda não se sabe, aqui e na carta. Em Saís o manto nunca se abre; no jogo o véu se afasta por um instante.",
+  "fonte": "Plutarco, Ísis e Osíris, seção 9, tradução inglesa da Loeb, site LacusCurtius, Universidade de Chicago",
+  "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/A.html"
+ },
+ "m03": {
+  "titulo": "Gente feita de milho",
+  "cultura": "Povo maia k’iche’, Guatemala, século XVI",
+  "texto": "Os criadores já tinham tentado fazer gente de barro e de madeira. Então a raposa, o coiote, o periquito e o corvo mostraram onde havia milho amarelo e branco. A avó Xmucane moeu os grãos nove vezes. Desse milho, com água, veio a carne das primeiras pessoas.",
+  "liga": "Como na carta, o cereal maduro e uma figura feminina sustentam a vida. Lá ela descansa diante do trigo; aqui a avó trabalha, e o alimento vira gente.",
+  "fonte": "Popol Vuh, descoberta do milho e criação das pessoas, pp. 178 a 181, tradução de Allen J. Christenson (edição eletrônica de 2007)",
+  "url": "https://www.mesoweb.com/publications/Christenson/PopolVuh.pdf"
+ },
+ "m04": {
+  "titulo": "A pele grossa de quem governa",
+  "cultura": "Povos haudenosaunee (iroqueses), América do Norte",
+  "texto": "Na Grande Lei da Paz, o chefe precisa ter a pele grossa, de sete palmos, para aguentar raiva e crítica sem perder a paciência. Se esquece o bem do povo, recebe três avisos. Se não ouve, perde o cargo por ordem das mulheres que guardam o título.",
+  "liga": "Governar pede proteção e firmeza: armadura na carta, pele grossa na lei. A diferença é que aqui o povo avisa o chefe e pode tirar o cargo dele.",
+  "fonte": "Constituição das Cinco Nações, §§ 19 e 24, versão publicada por Arthur C. Parker (1916), Fordham University",
+  "url": "https://sourcebooks.web.fordham.edu/mod/iroquois.asp"
+ },
+ "m05": {
+  "titulo": "Confúcio pergunta tudo no templo",
+  "cultura": "China antiga, tradição confuciana",
+  "texto": "Confúcio entrou no grande templo e fez perguntas sobre tudo o que havia ali. Alguém zombou: como dizem que esse homem conhece os ritos, se precisa perguntar cada coisa? Ele soube do comentário e respondeu que perguntar assim já fazia parte do rito.",
+  "liga": "Um mestre e regras recebidas de outros aparecem aqui e na carta. Só que lá o mestre abençoa e dois ouvintes escutam; aqui é o mestre quem pergunta.",
+  "fonte": "Confúcio, Analectos, livro III, capítulo 15, tradução de James Legge",
+  "url": "https://www.gutenberg.org/cache/epub/3330/pg3330.txt"
+ },
+ "m06": {
+  "titulo": "A mulher que sai à noite",
+  "cultura": "Israel antigo, Bíblia hebraica",
+  "texto": "De noite, na cama, uma mulher sente falta do homem que ama e sai pela cidade. Pergunta aos guardas, encontra quem buscava e não o solta. Mais adiante, pede para ser como um selo no coração dele e diz que nem toda a riqueza de uma casa compra o amor.",
+  "liga": "Nos dois, amar é escolher alguém e se expor por isso. Na carta há um anjo acima do casal; no poema não há anjo, e é ela quem sai para buscar.",
+  "fonte": "Cântico dos Cânticos 3:1-4 e 8:6-7, tradução da Jewish Publication Society (1917), Mechon-Mamre",
+  "url": "https://mechon-mamre.org/e/et/et3003.htm"
+ },
+ "m07": {
+  "titulo": "O carro, as rédeas e os cavalos",
+  "cultura": "Índia antiga, tradição hindu",
+  "texto": "A Morte ensina o jovem Nachiketas com uma comparação. O corpo é um carro e o Eu mais fundo é o dono dele. A razão conduz, a mente é a rédea e os sentidos são os cavalos. Sem firmeza, os cavalos arrastam; com ela, o carro chega ao fim da estrada.",
+  "liga": "O carro, nos dois casos, mostra o que é conduzir a si mesmo. No texto tudo passa pelas rédeas; na carta não há rédeas, e as esfinges olham para lados opostos.",
+  "fonte": "Katha Upanishad, parte III, versos 3 a 9, tradução de Swami Paramananda",
+  "url": "https://www.gutenberg.org/cache/epub/3283/pg3283.txt"
+ },
+ "m08": {
+  "titulo": "Ândrocles e a pata do leão",
+  "cultura": "Roma antiga, com história passada na África",
+  "texto": "Ândrocles, escravizado, foge dos castigos do dono e se esconde numa caverna na África. Um leão entra mancando e lhe estende a pata. Ele tira a farpa e limpa a ferida. Anos depois, em Roma, é jogado às feras, e o mesmo leão lambe seus pés e mãos.",
+  "liga": "Mãos calmas tocam um leão, e a força não vem do aperto: nisso as cenas se parecem. Na carta só existe o gesto; aqui há ferida e a memória do bicho.",
+  "fonte": "Aulo Gélio, Noites Áticas, V.14, tradução inglesa da Loeb, site LacusCurtius, Universidade de Chicago",
+  "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Gellius/5*.html"
+ },
+ "m09": {
+  "titulo": "A lamparina acesa de dia",
+  "cultura": "Grécia antiga",
+  "texto": "Diógenes zombava dos políticos e dizia que as coroas dadas pelo povo eram só a flor da fama. Um dia acendeu uma lamparina com o sol alto e saiu andando. Dizia pelo caminho que buscava um homem. O livro não conta se ele achou.",
+  "liga": "A luz na mão e a busca aproximam os dois homens. O velho da carta está sozinho na neve; Diógenes anda de dia, no meio das pessoas, para provocar.",
+  "fonte": "Diógenes Laércio, Vidas dos filósofos ilustres, VI.41, tradução de R. D. Hicks",
+  "url": "https://en.wikisource.org/wiki/Lives_of_the_Eminent_Philosophers/Book_VI"
+ },
+ "m10": {
+  "titulo": "O cavalo que fugiu e voltou",
+  "cultura": "China antiga",
+  "texto": "Perto da fronteira, o cavalo de uma família fugiu. Todos lamentaram; o pai perguntou se aquilo não seria sorte. O cavalo voltou com outros, e ele perguntou se não seria azar. O filho caiu de um deles e quebrou a perna. Veio a guerra, e a perna ruim o salvou.",
+  "liga": "Sorte e azar trocam de lugar sem aviso, como na carta. Lá quem gira é a roda; aqui o pai se recusa a dar nome ao que ainda está mudando.",
+  "fonte": "Huainanzi, capítulo 18 (Ren jian xun), história do homem da fronteira, lida no original chinês",
+  "url": "https://zh.wikisource.org/wiki/%E6%B7%AE%E5%8D%97%E5%AD%90/%E4%BA%BA%E9%96%93%E8%A8%93"
+ },
+ "m11": {
+  "titulo": "O coração e a pena",
+  "cultura": "Egito antigo, Papiro de Ani",
+  "texto": "Depois da morte, o coração de Ani vai para um prato da balança e uma pena, sinal da verdade, para o outro. Anúbis cuida do ponteiro. Ani pede ao coração que não deponha contra ele. Os pratos ficam nivelados, e a devoradora Amemit não recebe nada.",
+  "liga": "A balança nivelada decide nas duas cenas. No papiro pesa-se um coração depois da morte; na carta há também uma espada, e o que se pesa ainda pode mudar.",
+  "fonte": "E. A. Wallis Budge, The Book of the Dead, capítulo VII, cena do Papiro de Ani e capítulos XXXB e CXXV",
+  "url": "https://www.gutenberg.org/cache/epub/7145/pg7145.txt"
+ },
+ "m12": {
+  "titulo": "Odin na árvore por nove noites",
+  "cultura": "Islândia medieval, poesia nórdica antiga",
+  "texto": "Odin conta que ficou pendurado numa árvore por nove noites, ferido por uma lança, oferecido por ele a ele mesmo. Ninguém lhe deu pão nem bebida. Olhou para baixo, agarrou as runas gritando e caiu. A partir daí começou a crescer e a ganhar saber.",
+  "liga": "Nas duas imagens, ficar suspenso numa árvore muda o que se consegue ver. Odin está ferido e grita; na carta o rosto é sereno e não há ferida.",
+  "fonte": "Edda Poética, Hávamál, estrofes 139 a 142 na numeração de Henry Adams Bellows (138 a 141 em outras edições)",
+  "url": "https://www.gutenberg.org/cache/epub/73533/pg73533.txt"
+ },
+ "m13": {
+  "titulo": "O recado trocado da Lua",
+  "cultura": "Povo nama (khoikhoi), sul da África",
+  "texto": "A Lua mandou a lebre dar um recado às pessoas: assim como eu morro e volto a viver, vocês também vão morrer e voltar. A lebre trocou as palavras e disse que ninguém voltaria. Zangada, a Lua bateu nela com um pau, e desde então a boca da lebre é partida.",
+  "liga": "A morte alcança todo mundo e uma luz volta ao longe, na carta e na fábula. Na carta é o sol entre as torres; aqui a volta ficou só com a Lua.",
+  "fonte": "W. H. I. Bleek, Reynard the Fox in South Africa (1864), fábula 32, com as versões 31, 33 e 34 para comparar",
+  "url": "https://www.gutenberg.org/cache/epub/73413/pg73413.txt"
+ },
+ "m14": {
+  "titulo": "A corda nem frouxa nem apertada",
+  "cultura": "Índia antiga, tradição budista",
+  "texto": "O monge Sona se esforçava tanto que pensou em desistir. O Buda lembrou que ele tocava vina, um instrumento de cordas. Apertada demais, a corda não soa bem; frouxa demais, também não. Aconselhou Sona a afinar o esforço do mesmo jeito, e ele achou o ponto.",
+  "liga": "Nos dois, a medida certa se acha ajustando. Na carta duas taças trocam água sem perder o fio; aqui uma só coisa, o esforço, é afinada como corda.",
+  "fonte": "Sona Sutta, Anguttara Nikaya 6.55, tradução de Thanissaro Bhikkhu, Access to Insight",
+  "url": "https://accesstoinsight.org/tipitaka/an/an06/an06.055.than.html"
+ },
+ "m15": {
+  "titulo": "As sombras na parede da caverna",
+  "cultura": "Grécia antiga",
+  "texto": "Numa caverna, pessoas vivem acorrentadas desde crianças, viradas para a parede. Atrás delas há um fogo, e elas só veem sombras de objetos. Acham que as sombras são a verdade. Quando uma pessoa é solta e olha para a luz, os olhos doem e ela quer voltar ao que conhecia.",
+  "liga": "Gente presa toma a prisão por coisa normal, tanto aqui quanto na carta. Na caverna alguém precisa soltar o preso; na carta as correntes já estão frouxas no pescoço.",
+  "fonte": "Platão, A República, começo do livro VII (514a em diante), tradução de Benjamin Jowett",
+  "url": "https://www.gutenberg.org/cache/epub/1497/pg1497.txt"
+ },
+ "m16": {
+  "titulo": "A torre feita de pilões",
+  "cultura": "Povo axânti, Gana",
+  "texto": "Onyankopon, o ser supremo, vivia perto da gente. Uma velha socava fufu, a mão do pilão batia nele, e ele subiu ao céu. Para alcançá-lo, os filhos dela empilharam pilões. Faltava um. Ela mandou tirar o de baixo e pôr em cima. Tudo rolou, e muitos morreram.",
+  "liga": "Uma torre muito alta desaba, como na carta, e leva gente junto. Na carta o golpe vem de fora, num raio; na história vem da peça tirada da base.",
+  "fonte": "R. S. Rattray, Ashanti Proverbs (1916), pp. 20 e 21, narrativa em língua axânti com tradução do autor",
+  "url": "https://archive.org/stream/ashantiproverbst00rattuoft/ashantiproverbst00rattuoft_djvu.txt"
+ },
+ "m17": {
+  "titulo": "A Esperança no fundo do jarro",
+  "cultura": "Grécia antiga",
+  "texto": "Zeus manda Pandora aos homens como preço pelo fogo roubado. Ela tira a tampa de um grande jarro, e doenças e males se espalham pela terra e pelo mar. Só a Esperança fica, presa sob a borda. Hesíodo não explica se ela foi guardada para nós ou negada.",
+  "liga": "Os jarros aproximam as duas cenas, e também a esperança que sobra depois do estrago. Em Hesíodo ela fica fechada lá dentro; na carta a água sai livre dos dois jarros.",
+  "fonte": "Hesíodo, Os Trabalhos e os Dias, versos 54 a 105, tradução de H. G. Evelyn-White",
+  "url": "https://www.gutenberg.org/cache/epub/348/pg348.txt"
+ },
+ "m18": {
+  "titulo": "Como a noite apareceu",
+  "cultura": "Brasil, lenda tupi contada em nheengatu",
+  "texto": "No começo só havia dia; a noite dormia no fundo das águas. A filha da Cobra Grande mandou buscá-la, fechada num caroço de tucumã. No caminho, três ajudantes ouviram ruídos lá dentro e abriram o caroço. Tudo escureceu, e as coisas do mato e do rio viraram bichos.",
+  "liga": "A noite muda o que se vê e traz bichos, nas duas cenas. Na carta há um caminho a atravessar; aqui a escuridão foi solta por curiosidade.",
+  "fonte": "Couto de Magalhães, O Selvagem (1876), Curso de língua tupi viva ou nheengatu, lenda I, pp. 162 a 174",
+  "url": "https://archive.org/download/O_Selvagem/magalhaes_1876_o_selvagem_djvu.txt"
+ },
+ "m19": {
+  "titulo": "Amaterasu sai da caverna",
+  "cultura": "Japão, tradição xintoísta",
+  "texto": "Assustada com a violência do irmão, Amaterasu, deusa do sol, se fechou numa caverna, e tudo ficou escuro. Os outros deuses penduraram um espelho numa árvore, e uma deusa dançou até todos rirem. Espantada, Amaterasu abriu a porta, viu o espelho e foi puxada para fora.",
+  "liga": "Aqui e na carta, luz e alegria aparecem juntas e à vista de todos. Na carta o sol já está no alto; aqui a luz teve medo e precisou ser chamada.",
+  "fonte": "Kojiki, seções XV e XVI, tradução de Basil Hall Chamberlain (1882)",
+  "url": "https://en.wikisource.org/wiki/Kojiki_(Chamberlain,_1882)/Section_16"
+ },
+ "m20": {
+  "titulo": "O vale dos ossos secos",
+  "cultura": "Israel antigo, Bíblia hebraica",
+  "texto": "O profeta Ezequiel é levado a um vale cheio de ossos muito secos. Deus pede que ele fale aos ossos. Há um barulho, eles se juntam e ganham carne e pele, mas falta o sopro. Ezequiel chama o sopro dos quatro ventos, e uma multidão fica de pé.",
+  "liga": "Nas duas cenas, um chamado faz muita gente se levantar junta. Na carta ele vem de uma trombeta; no texto vem da palavra, e os ossos são um povo sem esperança.",
+  "fonte": "Ezequiel 37:1-14, tradução da Jewish Publication Society (1917), Mechon-Mamre",
+  "url": "https://mechon-mamre.org/e/et/et1237.htm"
+ },
+ "m21": {
+  "titulo": "Trinta pássaros diante do espelho",
+  "cultura": "Pérsia, século XII, poesia sufi",
+  "texto": "Um bando enorme de pássaros parte em busca do seu rei, o Simurgh. A viagem é dura, e só trinta chegam, quase sem penas. Diante do trono, olham para o rei e veem a si mesmos. Em persa, si murgh quer dizer trinta pássaros.",
+  "liga": "Nos dois, um caminho se completa e o todo aparece. Na carta uma figura dança sozinha dentro da grinalda; no poema a chegada é de um grupo que perdeu muitos.",
+  "fonte": "Attar, A Conferência dos Pássaros, final do poema, tradução de Edward FitzGerald (1889), conferida com a de C. S. Nott",
+  "url": "https://archive.org/download/BirdParliamentEnglishFareeduddinAttaarFitzgerald/bird-parliament-english%20Fareeduddin%20Attar%20Fitzgerald.pdf"
+ }
+}

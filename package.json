@@ -1,0 +1,30 @@
+{
+  "name": "entrecartas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "description": "Entrecartas: um baralho vivo e uma mesa de leitura completa.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "build:prova": "vite build --mode prova",
+    "preview": "vite preview",
+    "preview:prova": "vite preview --mode prova",
+    "test": "node --test \"testes/*.test.ts\"",
+    "test:ponta": "node testes/ponta/todas.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/grenze-gotisch": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/grenze": "^6.0.1",
+    "@fontsource/grenze-gotisch": "^6.0.1",
+    "@types/three": "^0.188.0",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

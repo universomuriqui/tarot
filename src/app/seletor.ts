@@ -1,0 +1,7 @@
+import { h, url, bt } from './dom'; import { nome, NAIPES } from '../leitura/nomes'; import { BARALHO } from '../jogo/sorteio';
+/** grade de cartas com filtro por naipe, usada no Significador, na galeria e na reconstrução */
+export function seletor(o: { cartas?: readonly string[]; atual?: string; fora?: Set<string>; escolhe: (id: string) => void; rotulo: string }) {
+  const L = o.cartas ?? BARALHO, ns = (['m', 'p', 'c', 'e', 'o'] as const).filter((n) => L.some((i) => i[0] === n)); let n: string = o.atual?.[0] ?? ns[0]; const g = h('div', { class: 'grade', role: 'group', 'aria-label': o.rotulo }), abas = h('div', { class: 'abas', role: 'group', 'aria-label': 'Naipe' });
+  const pinta = () => { g.replaceChildren(...L.filter((i) => i[0] === n).map((i) => h('button', { type: 'button', class: 'mini' + (o.atual === i ? ' sim' : ''), disabled: !!o.fora?.has(i), 'aria-pressed': o.atual === i ? 'true' : 'false', onclick: () => { o.atual = i; o.escolhe(i); pinta(); (g.querySelector('.sim') as HTMLElement)?.focus(); } }, h('img', { src: url(i), alt: '', loading: 'lazy', width: 224, height: 384 }), h('span', null, nome(i))))); [...abas.children].forEach((b, k) => b.setAttribute('aria-pressed', ns[k] === n ? 'true' : 'false')); };
+  ns.forEach((k) => abas.append(bt(k === 'm' ? 'Maiores' : NAIPES[k], () => { n = k; pinta(); }, 'aba'))); pinta(); return h('div', { class: 'seletor' }, ns.length > 1 ? abas : null, g);
+}
