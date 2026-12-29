@@ -27,7 +27,7 @@ npm run dev
 
 ## Testes
 
-- Lógica: `npm test`.
+- Lógica: `npm test`, depois de `npm run build`. São 155; sem `dist`, o que examina a versão pública é pulado.
 - Base de textos: `node ferramentas/valida-fundo.mjs` e `node ferramentas/valida-perguntas.mjs`.
 - Tela: exigem Microsoft Edge no caminho escrito em `ferramentas/navegador.mjs` (fora do Windows, troque o caminho e `--use-angle=d3d11`; `testes/ponta/frio.mjs` também tem o caminho). Em terminais separados:
 
