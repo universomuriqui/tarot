@@ -5,7 +5,12 @@ export type Area = 'amor' | 'familia' | 'trabalho' | 'dinheiro' | 'estudo' | 'es
 export type Momento = 'comeco' | 'meio' | 'travado' | 'fim';
 export type Sentir = 'medo' | 'tristeza' | 'raiva' | 'duvida' | 'esperanca';
 export type Busca = 'entender' | 'escolher' | 'agir' | 'conversar' | 'aceitar';
-export interface Retrato { area?: Area; assunto?: string; momento?: Momento; sentir?: Sentir; busca?: Busca }
+export const FOCOS = {
+  necessidade: 'Do que preciso', conflito: 'O que entra em conflito',
+  padrao: 'O que se repete', meta: 'O que quero alcançar',
+};
+export type Foco = keyof typeof FOCOS;
+export interface Retrato { foco?: Foco; area?: Area; assunto?: string; momento?: Momento; sentir?: Sentir; busca?: Busca }
 interface AreaTxt { rot: string; onde: string; np: string; quem: string; tema: Tema }
 export const AREAS: Record<Area, AreaTxt> = {
   amor: { rot: 'Amor', onde: 'No amor', np: 'a vida amorosa', quem: 'a outra pessoa', tema: 'vinculos' }, familia: { rot: 'Família e amigos', onde: 'Entre família e amigos', np: 'a convivência com os seus', quem: 'essa pessoa', tema: 'vinculos' },
@@ -48,7 +53,7 @@ export const ASSUNTOS: Record<Area, Record<string, Assunto>> = {
     aprender: ['Aprender algo novo', 'esse aprendizado', /\b(aprender|aprendendo|idioma|ingles|instrumento|violao|programar)/, 'quem ensina você'],
   },
   escolha: {
-    ir: ['Ir ou ficar', 'a escolha entre ir e ficar', /\b(ir ou ficar|fico ou (vou|saio)|ficar ou (ir|sair)|mudar de (cidade|pais|casa|estado)|me mudar|ir embora|morar (fora|em outr|sozinh)|sair do pais)/], caminhos: ['Dois caminhos', 'a escolha entre os dois caminhos', /\b(entre (dois|duas|um|uma|o|a) .{2,40} (e|ou) |duas (opcoes|propostas)|dois (caminhos|empregos|cursos)|qual (dos dois|das duas|caminho|escolher)|dividid[oa])/],
+    ir: ['Ir ou ficar', 'a escolha entre ir e ficar', /\b(ir ou ficar|fico ou (vou|saio)( embora)?|ficar ou (ir|sair)|mudar de (cidade|pais|casa|estado)|me mudar|ir embora|morar (fora|em outr|sozinh)|sair do pais)/], caminhos: ['Dois caminhos', 'a escolha entre os dois caminhos', /\b(entre (dois|duas|um|uma|o|a) .{2,40} (e|ou) |duas (opcoes|propostas)|dois (caminhos|empregos|cursos)|qual (dos dois|das duas|caminho|escolher)|dividid[oa])/],
     proposta: ['Aceitar ou recusar', 'a resposta a essa proposta', /\b(aceit(ar|o) (ou nao|ou recus|a proposta|o convite|a vaga|o emprego)|proposta|convite|recusar|dizer (sim|nao))/], mudanca: ['Uma mudança grande', 'essa mudança', /\b(grande mudanca|mudanca (grande|de vida)|mudar (de vida|tudo|minha vida)|virar a vida|largar tudo)/],
     adiada: ['Algo que vivo adiando', 'a decisão adiada', /\b(adiando|adio|empurrando (com a barriga|isso)|decid(ir|o)|decisao|escolh(a|er)\b|nao sei (se|o que (fazer|escolher)))/],
   },
@@ -85,7 +90,7 @@ const S_MOM: [Momento, RegExp][] = [['travado', /\b(travad|parad[oa]\b|empacad|e
 const S_SEN: [Sentir, RegExp][] = [['medo', /\b(medo|receio|ansios|ansiedade|angustia|preocupad|preocupacao|insegur|aperto no peito|pavor|panico|apavorad|tensa\b|tenso\b|nervos)/], ['raiva', /\b(raiva|odio|magoad|magoa|injust|revoltad|irritad|furios|ressentid|ressentiment|indignad)/], ['tristeza', /\b(trist|chor(o|ando|ei|ar)|saudade|desanimad|cansad|cansac|exaust|deprimid|sem animo|vazi[oa]|solidao|sozinh)/], ['duvida', /\b(duvida|nao sei|confus|dividid|incert|indecis|sera que|perdid[oa])/], ['esperanca', /\b(esperanc|animad|empolgad|feliz|vontade|sonh|quero muito|content|apaixonad|otimis)/]];
 const S_BUS: [Busca, RegExp][] = [['conversar', /\b(conversar com|falar com|dizer (a|para|pra) (ele|ela|meu|minha)|como (falo|conto|digo)|pedir desculpa|contar (a|para|pra) )/], ['escolher', /\b(escolh|decid|decis| ou (nao|fico|vou|saio|continuo|ficar|ir|sair|aceit)|qual (dos|das|caminho)|devo\b)/], ['aceitar', /\b(aceitar (que|isso|o fim|a perda)|superar|seguir em frente|deixar (ir|para tras|pra tras)|esquecer|me perdoar|perdoar|fazer as pazes|conviver com)/], ['agir', /\b(o que (eu )?(faco|fazer|devo fazer)|como (eu )?(faco|consigo|posso|sair|resolver|lidar|comecar)|proximo passo|resolver|preciso (de )?(fazer|agir|sair|resolver))/], ['entender', /\b(entender|por ?que\b|porque sera|o que (esta acontecendo|significa|ele|ela)|compreender|saber (se|o que))/]];
 /** o sinal não vale quando vem logo depois de “não”, “sem” ou “nem”: “não tenho medo” */
-const nega = (t: string, i: number) => /\b(nao|sem|nem|nunca)( \w+){0,2} $/.test(t.slice(Math.max(0, i - 28), i));
+const nega = (t: string, i: number) => !/\bnao sei se $/.test(t.slice(0, i)) && /\b(nao|sem|nem|nunca)( \w+){0,2} $/.test(t.slice(Math.max(0, i - 28), i));
 const acha = (t: string, re: RegExp, comNega = true): string | null => { const g = new RegExp(re.source, 'g'); for (let m = g.exec(t); m; m = g.exec(t)) { if (!m[0].trim()) { g.lastIndex++; continue; } if (/^(nao|sem|ninguem)/.test(m[0].trim()) || !comNega || !nega(t, m.index)) return m[0].trim(); } return null; };
 export interface Leu { retrato: Retrato; vi: string[]; aviso: Aviso | null }
 export type Aviso = 'vida' | 'violencia' | 'saude' | 'justica' | 'aposta';
@@ -98,9 +103,11 @@ const comoEscrito = (txt: string, x: string) => { const w = txt.split(/\s+/).map
 export function lerRelato(txt: string): Leu {
   const t = limpo(txt), r: Retrato = {}, vi: string[] = []; if (!t) return { retrato: r, vi, aviso: null }; const viu = (x: string | null) => { const o = x && comoEscrito(txt, x); if (o && !vi.includes(o)) vi.push(o); return x; };
   // o assunto mais específico vence: vale a ordem dentro da área e o tamanho do trecho reconhecido
-  let m = { p: 0, a: null as Area | null, k: '', x: '' }; for (const a of Object.keys(ASSUNTOS) as Area[]) { const geral = GERAIS.find((g) => g[0] === a); const bonus = geral && acha(t, geral[1]) ? 1.5 : 0, ks = Object.keys(ASSUNTOS[a]); ks.forEach((k, i) => { const x = acha(t, ASSUNTOS[a][k][2]); if (!x) return; const generico = /^(trabalho|emprego|servico|familia|estud|dinheiro|amig|projeto|escolh|decid|decis|curso|perdid|cansa|proposta|nao sei)/.test(x); const p = 3 + Math.min(4, x.length / 6) + bonus - (generico ? 2.2 : 0) - i * 0.05 - (a === 'escolha' || a === 'eu' ? 1.2 : 0) + (a === 'perda' && k === 'luto' ? 3 : 0); if (p > m.p) m = { p, a, k, x }; }); }
+  let m = { p: 0, a: null as Area | null, k: '', x: '' }; for (const a of Object.keys(ASSUNTOS) as Area[]) { const geral = GERAIS.find((g) => g[0] === a); const bonus = geral && acha(t, geral[1]) ? 1.5 : 0, ks = Object.keys(ASSUNTOS[a]); ks.forEach((k, i) => { const x = acha(t, ASSUNTOS[a][k][2]); if (!x) return; const generico = /^(trabalho|emprego|servico|familia|estud|dinheiro|amig|projeto|escolh|decid|decis|curso|perdid|cansa|proposta|nao sei)/.test(x); const p = 3 + Math.min(4, x.length / 6) + bonus - (generico ? 2.2 : 0) - i * 0.05 - (a === 'escolha' || a === 'eu' ? 1.2 : 0) + (a === 'perda' && k === 'luto' ? 3 : 0) + (k === 'negocio' && x.startsWith('abrir ') ? 2 : 0); if (p > m.p) m = { p, a, k, x }; }); }
   if (m.a) { r.area = m.a; r.assunto = m.k; viu(m.x); } else for (const [a, re] of GERAIS) { const x = acha(t, re); if (x) { r.area = a; viu(x); break; } }
-  for (const [k, re] of S_MOM) { const x = acha(t, re); if (x) { r.momento = k; viu(x); break; } } for (const [k, re] of S_SEN) { const x = acha(t, re); if (x) { r.sentir = k; viu(x); break; } } for (const [k, re] of S_BUS) { const x = acha(t, re, false); if (x) { r.busca = k; viu(x); break; } }
+  // A dúvida não nega o pedido em “não sei o que fazer”.
+  const busca = t.replace(/\bnao sei (?=(?:o que|como|se) )/g, 'sei ');
+  for (const [k, re] of S_MOM) { const x = acha(t, re); if (x) { r.momento = k; viu(x); break; } } for (const [k, re] of S_SEN) { const x = acha(t, re); if (x) { r.sentir = k; viu(x); break; } } for (const [k, re] of S_BUS) { const x = acha(busca, re); if (x) { r.busca = k; viu(x); break; } }
   let aviso: Aviso | null = null; for (const [k, re] of S_AVISO) if (new RegExp(re.source).test(t)) { aviso = k; break; } return { retrato: r, vi, aviso };
 }
 export const AVISOS: Record<Aviso, { titulo: string; texto: string; pede: boolean }> = {
@@ -110,3 +117,19 @@ export const AVISOS: Record<Aviso, { titulo: string; texto: string; pede: boolea
   justica: { titulo: 'Sobre justiça', texto: 'As cartas não dizem o que vai acontecer num processo nem o que fazer nele. Para isso, procure advogado ou a Defensoria Pública. A leitura pode ajudar a pensar no que você quer dessa situação.', pede: false },
   aposta: { titulo: 'Sobre dinheiro em risco', texto: 'As cartas não apontam número, aposta nem investimento. A leitura pode ajudar a pensar na sua relação com o dinheiro.', pede: false },
 };
+
+// Pistas para a conversa. Nenhum trecho livre é copiado para o retrato ou para as versões.
+export function pistasDeFoco(txt: string): [Foco, string][] {
+  const sinais: [Foco, RegExp][] = [
+    ['necessidade', /\b(preciso de|sinto falta de|me falta|necessito de)\b/],
+    ['conflito', /\b(mas|porem|ao mesmo tempo|por outro lado|em conflito)\b/],
+    ['padrao', /\b(de novo|outra vez|sempre|toda vez|todo dia|vivo adiando|se repete)\b/],
+    ['meta', /\b(quero|gostaria de|pretendo|meu objetivo|minha meta)\b/],
+  ];
+  const t = limpo(txt), pistas: [Foco, string][] = [];
+  for (const [foco, re] of sinais) {
+    const x = acha(t, re, foco !== 'conflito');
+    if (x) pistas.push([foco, comoEscrito(txt, x)]);
+  }
+  return pistas;
+}

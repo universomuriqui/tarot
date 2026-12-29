@@ -1,4 +1,4 @@
-import { corte, virada } from './gestos';
+import { cascata, corte, entrega, sobremao, virada } from './gestos';
 import * as THREE from 'three';
 import { ALT, LARG, cruza, assentar, type Base, type CartaPosta, type EventosPalco, type Marca, type Margens, type Palco, type Qualidade, type Realce, type Vista } from './tipos';
 import { ESP, acaso, brilho, ambiente, ambientePronto, geometriaCarta, materialCarta, materialMadeira, materialTecido, texturaVersoVazia, unisCarta, type UnisCarta } from './materia';
@@ -10,7 +10,7 @@ import { FICHAS, montarCarta } from '../cartas';
 import { som } from '../som/som';
 
 const cl = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x), mx = (a: number, b: number, t: number) => a + (b - a) * t;
-const suave = (t: number) => t * t * (3 - 2 * t), sai = (t: number) => 1 - Math.pow(1 - t, 3), faixa = (a: number, b: number, t: number) => cl((t - a) / (b - a));
+const suave = (t: number) => t * t * (3 - 2 * t), faixa = (a: number, b: number, t: number) => cl((t - a) / (b - a));
 interface Tween { t: number; d: number; atraso: number; f: (k: number) => void; fim: () => void }
 class Carta {
   malha: THREE.Mesh; u: UnisCarta; base!: Base; y0 = 0; bt: HTMLButtonElement; et: HTMLSpanElement;
@@ -46,7 +46,7 @@ export class Palco3D implements Palco {
     this.uMaco.uVerso.value = this.verso; this.geoB.setAttribute('sem', new THREE.InstancedBufferAttribute(new Float32Array(78).map((_, i) => i), 1)); this.curva = new THREE.InstancedBufferAttribute(new Float32Array(78 * 3), 3); this.curva.setUsage(THREE.DynamicDrawUsage); this.geoB.setAttribute('curva', this.curva);
     this.maco = new THREE.InstancedMesh(this.geoB, materialCarta(this.uMaco, { instanciado: true, fino: false }), 78); this.maco.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.maco.castShadow = this.maco.receiveShadow = true; this.maco.frustumCulled = false; this.cena.add(this.maco);
     const gs = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.sAlt = new THREE.InstancedBufferAttribute(new Float32Array(N_SOMBRA), 1); this.sAlt.setUsage(THREE.DynamicDrawUsage); gs.setAttribute('alt', this.sAlt);
-    this.sombras = new THREE.InstancedMesh(gs, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'attribute float alt; varying vec2 v; varying float a; void main(){ v=(uv-.5)*vec2(1.5,2.0); a=alt; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 v; varying float a; void main(){ vec2 d=abs(v)-vec2(${(LARG / 2 - 0.05).toFixed(3)},${(ALT / 2 - 0.05).toFixed(3)}); float s=length(max(d,0.))+min(max(d.x,d.y),0.)-.05; float b=.028+a*.55; float k=1.-smoothstep(-b*.6,b,s); gl_FragColor=vec4(.008,.004,.002,k*k*.62/(1.+a*7.)); }` }), N_SOMBRA); this.sombras.frustumCulled = false; this.sombras.renderOrder = 2; this.sombras.count = 0; this.cena.add(this.sombras);
+    this.sombras = new THREE.InstancedMesh(gs, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'attribute float alt; varying vec2 v; varying float a; void main(){ v=(uv-.5)*vec2(1.5,2.0); a=alt; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 v; varying float a; void main(){ vec2 d=abs(v)-vec2(${(LARG / 2 - 0.05).toFixed(3)},${(ALT / 2 - 0.05).toFixed(3)}); float s=length(max(d,0.))+min(max(d.x,d.y),0.)-.05; float b=.022+min(.34,a*.55); float k=1.-smoothstep(-b*.6,b,s); gl_FragColor=vec4(.008,.004,.002,k*k*.62/(1.+a*7.)); }` }), N_SOMBRA); this.sombras.frustumCulled = false; this.sombras.renderOrder = 2; this.sombras.count = 0; this.cena.add(this.sombras);
     this.btMonte.type = 'button'; this.btMonte.className = 'monte'; this.btMonte.addEventListener('click', () => { if (!this.arrastou) this.ev.monte(); }); this.camada.append(this.btMonte);
     this.gestos(); this.obs = new ResizeObserver(() => this.medir()); this.obs.observe(this.el); this.qualidade(q); this.medir(); this.vista('inicio'); Object.assign(this.cur, { c: this.alvo.c.clone(), d: this.alvo.d * 1.12, pit: this.alvo.pit, az: this.alvo.az }); this.raf = requestAnimationFrame(this.laco);
   }
@@ -123,7 +123,7 @@ export class Palco3D implements Palco {
     let n = 0; const temFio = this.trazidas.length > 0; this.luzes.comecar();
     if (this.nMonte && !this.noLeque && !this.pose && this.maco.visible) { _m.makeTranslation(this.onde.x, 0.001, this.onde.z).multiply(new THREE.Matrix4().makeScale(1.5, 1, 2.0)); this.sombras.setMatrixAt(n, _m); this.sAlt.setX(n++, 0.05); }
     for (const c of this.cartas.values()) { const e = c.e; _e.set(e.inc, e.ry, e.tomba, 'YXZ'); _p.set(e.x, e.y + c.ergue * 0.045, e.z); _q.setFromEuler(_e); if (c.solta > 0.0001) { const k = suave(cl(c.solta)); _pf.copy(c.alvoP).applyMatrix4(this.cam.matrixWorld); const ix = this.trazidas.length > 2 ? 0.4 : 1; _q2.setFromEuler(new THREE.Euler(-this.ponta.y * 0.13 * ix, this.ponta.x * 0.17 * ix, 0)); _qf.copy(this.cam.quaternion).multiply(_q2).multiply(c.alvoQ); if (c.giro) _qf.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), c.giro)); _p.lerp(_pf, k); _p.y += Math.sin(k * Math.PI) * 0.25; _q.slerp(_qf, k); } c.malha.matrix.compose(_p, _q, _s.setScalar(c.nasce)); _s.setScalar(1); c.malha.matrixWorldNeedsUpdate = true; c.u.uCurva.value.set(e.curva * (Math.cos(e.tomba) < 0 ? -1 : 1), e.curvaL, 0); c.u.uMao.value = c.solta; c.malha.castShadow = c.solta < 0.5; c.malha.renderOrder = c.solta > 0.02 ? 4 : 0; if (c.malha.visible) { const ab = c.d.aberta, k = CLIMA[ab && c.solta > 0.02 ? c.d.id[0] : 'm'].aura, fz = Math.max(c.aura * 0.75, c.solta * 0.42, c.ergue * 0.5, c.d.casa === this.prox && !temFio ? 0.62 : 0); if (fz > 0.004) this.luzes.aura(c.malha.matrix, fz, k, c.solta > 0.02); }
-      if (n < N_SOMBRA && c.malha.visible && c.solta < 0.98) { const h = Math.max(0, e.y - c.y0) + c.solta * 0.6; _m.makeRotationY(e.ry).setPosition(e.x, Math.max(0.0012, c.y0 - ESP / 2 + 0.0008), e.z).multiply(new THREE.Matrix4().makeScale(1.5, 1, 2.0)); this.sombras.setMatrixAt(n, _m); this.sAlt.setX(n++, h); } }
+      if (n < N_SOMBRA && c.malha.visible && c.solta < 0.98) { const h = Math.max(0, _p.y - c.y0); _m.makeRotationY(e.ry).setPosition(_p.x - h * .21, Math.max(0.0012, c.y0 - ESP / 2 + 0.0008), _p.z + h * .145).scale(_s.set(1.5 * (.18 + .82 * Math.abs(Math.cos(e.tomba))), 1, 2.0)); _s.setScalar(1); this.sombras.setMatrixAt(n, _m); this.sAlt.setX(n++, h); } }
     this.luzes.fechar(); this.sombras.count = n; this.sombras.instanceMatrix.needsUpdate = true; this.sAlt.needsUpdate = true;
     const pen = 1 - 0.55 * this.penumbra; this.mTec.color.setRGB(pen * this.clima[0], pen * this.clima[1], pen * this.clima[2]); this.mMad.color.setScalar(pen); for (const m of [this.mTec, this.mMad]) (m.userData.uPoca.value as THREE.Vector3).set(this.cur.c.x, this.cur.c.z, cl(this.cur.d * 0.62, 2.6, 16)); this.uMaco.uApaga.value = this.penumbra * 0.8; if (this.fio) this.moverFio();
     const cx = this.cur.c, R = cl(this.cur.d * 0.62, 2.2, 13); this.luz.target.position.copy(cx); this.luz.position.set(cx.x + 4.6, 7.4, cx.z - 3.2); const sc = this.luz.shadow.camera; if (Math.abs(sc.right - R) > 0.2) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 0.5; sc.far = 26; sc.updateProjectionMatrix(); } this.r.shadowMap.needsUpdate = this.luz.castShadow; void temFio; this.r.render(this.cena, this.cam);
@@ -143,13 +143,28 @@ export class Palco3D implements Palco {
     this.concluir(); const n = this.nMonte, k = this.mistura++ % 3, { x: X, z: Z } = this.onde; if (!this.q.movimento) { som.cascata(20, 0.4); await this.anima(0.12, () => {}); return; }
     if (k === 0) { // cascata: dois montes, polegares soltam as cartas, ponte e acerto
       const L = new Int8Array(n), J = new Uint8Array(n); let a = 0, b = 0, g = 1, s = 1; for (let i = 0; i < n; i++) { if (g-- <= 0) { s = -s; g = Math.floor((acaso(i, 7) + 1) * 1.3); } if (a > n * 0.55) s = 1; if (b > n * 0.55) s = -1; L[i] = s; J[i] = s < 0 ? a++ : b++; } window.setTimeout(() => som.cascata(38, 0.62), 430); som.deslizar(0.6);
-      await this.anima(1.75, (t) => { this.pose = t >= 1 ? null : (i, o) => { const s = L[i], j = J[i], ab = suave(faixa(0, 0.2, t)), ju = suave(faixa(0.68, 0.86, t)), q = i / n, ca = faixa(0.25 + q * 0.36, 0.33 + q * 0.36, t), er = suave(faixa(0.12, 0.25, t)) * (1 - ca), po = Math.sin(faixa(0.70, 0.95, t) * Math.PI); const xa = mx(s < 0 ? 0 : 0, s * 0.44, ab), xb = s * 0.27; o.p.x = X + mx(mx(xa, xb, ca), acaso(i, 1) * 0.006, ju); o.p.y = mx(mx((i + 0.5) * ESP, (j + 0.5) * ESP + (s < 0 ? Math.sin(ab * Math.PI) * 0.22 : 0), ab) + er * 0.07, (i + 0.5) * ESP + po * 0.05, sai(ca)); o.p.z = Z + s * 0.03 * ab * (1 - ju); o.ry = mx(s * -0.10 * ab, acaso(i, 3) * 0.012, ju); o.rz = s * 0.24 * er; o.c = er * 0.05 - po * 0.055; }; });
+      await this.anima(1.75, (t) => {
+        this.pose = t >= 1 ? null : (i, o) => {
+          const g = cascata(t, i, n, L[i], J[i], a, ESP);
+          o.p.set(X + g.x + (o.p.x - X) * g.alinha, g.y, Z + (o.p.z - Z) * g.alinha);
+          o.ry *= g.alinha; o.rz = g.inclinacao; o.c = g.curva;
+        };
+      });
     } else if (k === 1) { // sobremão: blocos passam por cima
       const c = [0, 0.18, 0.36, 0.52, 0.70, 0.86, 1].map((q) => Math.round(q * n)); for (let i = 0; i < 6; i++) window.setTimeout(() => som.deslizar(0.7), 90 + i * 230);
-      await this.anima(1.6, (t) => { this.pose = t >= 1 ? null : (i, o) => { let b = 0; while (i >= c[b + 1]) b++; const q = faixa(b * 0.135, b * 0.135 + 0.27, t), h = Math.sin(q * Math.PI), alvoY = n - c[b + 1] + (i - c[b]) + 0.5; o.p.y = mx((i + 0.5) * ESP + 0.12 * (1 - q), mx(alvoY, i + 0.5, suave(faixa(0.86, 1, t))) * ESP, suave(q)) + h * 0.30; o.p.z = Z + h * 0.55 * (b % 2 ? 1 : 0.8); o.p.x = X + h * 0.14 * (b % 2 ? 1 : -1); o.rz = h * 0.25 * (b % 2 ? 1 : -1); }; });
+      await this.anima(1.6, (t) => {
+        this.pose = t >= 1 ? null : (i, o) => {
+          let b = 0; while (i >= c[b + 1]) b++;
+          const g = sobremao(t, b);
+          o.p.x += g.x; o.p.y += g.altura; o.p.z += g.z; o.rz = g.inclinacao;
+        };
+      });
     } else { // lavagem: as cartas giram sobre o tecido
       window.setTimeout(() => som.deslizar(1), 60); for (let i = 0; i < 5; i++) window.setTimeout(() => som.cascata(12, 0.3, 0.6), 200 + i * 220);
-      await this.anima(2.0, (t) => { this.pose = t >= 1 ? null : (i, o) => { const ab = suave(faixa(0, 0.26, t)) * (1 - suave(faixa(0.70, 0.95, t))), an = i * 2.399 + t * (4.2 + acaso(i, 4) * 1.6), r = (0.35 + 0.85 * Math.sqrt((i + 0.5) / n)) * ab; o.p.x += Math.cos(an) * r * 1.25; o.p.z += Math.sin(an) * r * 0.72; o.ry += ab * (an + acaso(i, 5) * 1.2); o.p.y = mx((i + 0.5) * ESP, (0.5 + ((i * 7) % 9)) * ESP, ab); if (ab > 0.02) o.ry = mx(acaso(i, 3) * 0.01, ((an + acaso(i, 5)) % Math.PI) - Math.PI / 2, ab); }; });
+      await this.anima(2.0, (t) => { this.pose = t >= 1 ? null : (i, o) => { const ab = suave(faixa(0, 0.26, t)) * (1 - suave(faixa(0.70, 0.95, t))), an = i * 2.399 + t * (4.2 + acaso(i, 4) * 1.6), r = (0.35 + 0.85 * Math.sqrt((i + 0.5) / n)) * ab; o.p.x += Math.cos(an) * r * 1.25; o.p.z += Math.sin(an) * r * 0.72; // Não reduzir o ângulo módulo π a cada quadro: isso fazia o verso saltar.
+        o.ry += ab * (acaso(i, 5) * 1.2 + (t - .48) * (4.2 + acaso(i, 4) * 1.6));
+        o.p.y = mx((i + 0.5) * ESP, (0.5 + ((i * 7) % 9) + i / n * .85) * ESP, ab);
+       }; });
     } this.pose = null; som.pousar(0.8); this.sujo = 2;
   }
   previaCorte(k: number | null) { if (k === null) { this.pose = null; this.sujo = 2; return; } const n = this.nMonte; this.pose = (i, o) => { if (i >= n - k) { o.p.y += 0.16; o.p.x += 0.05; o.rz = -0.05; } }; this.sujo = 2; }
@@ -191,7 +206,19 @@ export class Palco3D implements Palco {
     let ax = 0, bx = 0, bz = 0; bases.forEach((b) => { ax = Math.min(ax, b.x); bx = Math.max(bx, b.x); bz = Math.max(bz, b.z); }); const s = this.seguro(), largo = (s.hx * this.w) / (s.hy * this.h) > 1; this.onde = largo ? { x: ax - 1.05, z: bz } : { x: ax + 0.0, z: bz + 1.55 }; this.btMonte.hidden = true; const resto = Math.max(0, this.naMesa - novas.filter((c) => c.d.casa !== 'S').length); this.enquadrar(); this.cartas.forEach((c) => { if (!novas.includes(c)) por(c); });
     if (!animado || !this.q.movimento || !novas.length) { novas.forEach(por); this.nMonte = this.naMesa = resto; if (novas.length && animado) som.cascata(Math.min(12, novas.length), 0.3); this.sujo = 3; return; }
     const passo = Math.min(0.17, 4.2 / novas.length), de = eraLeque ? { x: 0, z: 1.2 } : velho, canto = { ...this.onde }; this.onde = { ...de }; void this.anima(0.6, (k) => { this.onde = { x: mx(de.x, canto.x, suave(k)), z: mx(de.z, canto.z, suave(k)) }; }); let saiu = 0; const total = this.naMesa; this.nMonte = total;
-    await Promise.all(novas.map((c, i) => { por(c); const f = { ...c.e }; c.malha.visible = false; const dist = Math.hypot(f.x - canto.x, f.z - canto.z), d = 0.42 + Math.min(0.3, dist * 0.045); let ini = false, caiu = false, topo = 0; return this.anima(d + 0.16, (t) => { if (!ini) { ini = true; c.malha.visible = true; saiu++; this.nMonte = Math.max(resto, total - saiu); topo = (this.nMonte + .5) * ESP; som.deslizar(0.5); } const k = faixa(0, d / (d + 0.16), t), s = 1 - Math.pow(1 - k, 2.4); c.e.x = mx(this.onde.x, f.x, s); c.e.z = mx(this.onde.z, f.z, s); const v = Math.sin(Math.min(1, k * 1.05) * Math.PI); c.e.y = mx(topo, f.y, s) + v * (0.20 + dist * 0.05); let dr = f.ry; while (dr > Math.PI) dr -= 2 * Math.PI; c.e.ry = mx(acaso(i, 3) * 0.2, dr, s) + (1 - s) * 0.5 * (f.x > this.onde.x ? -1 : 1); c.e.inc = -v * 0.16; const q = faixa(d / (d + 0.16), 1, t); c.e.curva = v * 0.045 + (k >= 1 ? 0.018 * Math.sin(q * 9) * (1 - q) : 0); if (k >= 1 && !caiu) { caiu = true; som.pousar(0.45); if (this.q.nivel !== 'economica') this.luzes.soltar('giz', c.malha.matrix); } if (t >= 1) { c.e.ry = f.ry; c.e.x = f.x; c.e.z = f.z; c.e.y = f.y; c.e.curva = 0; c.e.inc = 0; } }, 0.5 + i * passo); })); this.nMonte = this.naMesa = resto; this.sujo = 2;
+    await Promise.all(novas.map((c, i) => { por(c); const f = { ...c.e }; c.malha.visible = false; const dist = Math.hypot(f.x - canto.x, f.z - canto.z), d = 0.42 + Math.min(0.3, dist * 0.045); let ini = false, caiu = false, topo = 0; return this.anima(d + 0.16, (t) => { if (!ini) { ini = true; c.malha.visible = true; saiu++; this.nMonte = Math.max(resto, total - saiu); topo = (this.nMonte + .5) * ESP; som.deslizar(0.5); }
+      const contato = d / (d + .16), k = faixa(0, contato, t);
+      const g = entrega(k, faixa(contato, 1, t), dist);
+      const origem = Math.max(0, total - i - 1);
+      const x = this.onde.x + acaso(origem, 1) * .0045, z = this.onde.z + acaso(origem, 2) * .0045;
+      const lado = f.x > canto.x ? -1 : 1;
+      c.e.x = mx(x, f.x, g.avanco);
+      c.e.z = mx(z, f.z, g.avanco) + lado * .105 * g.pulso;
+      c.e.y = mx(topo, f.y, g.queda) + g.altura;
+      const angulo = Math.atan2(Math.sin(f.ry), Math.cos(f.ry));
+      c.e.ry = mx(acaso(origem, 3) * .010, angulo, suave(k)) + lado * .34 * g.pulso;
+      c.e.inc = g.inclinacao; c.e.curva = g.curva;
+      if (k >= 1 && !caiu) { caiu = true; som.pousar(0.45); if (this.q.nivel !== 'economica') this.luzes.soltar('giz', c.malha.matrix); } if (t >= 1) { c.e.ry = f.ry; c.e.x = f.x; c.e.z = f.z; c.e.y = f.y; c.e.curva = 0; c.e.inc = 0; } }, 0.5 + i * passo); })); this.nMonte = this.naMesa = resto; this.sujo = 2;
   }
   rotular(casa: string, r: string) { const c = this.cartas.get(casa); if (c) { c.bt.setAttribute('aria-label', r); c.d.rotulo = r; } }
   async revelar(casa: string, animado = true) { const c = this.cartas.get(casa); if (!c) return; const era = c.d.aberta; c.d.aberta = true; c.bt.classList.add('aberta'); await this.vestir(c); if (era) return; const y = c.y0; if (!animado || !this.q.movimento) { c.e.tomba = 0; this.sujo = 3; som.virar(0.5); return; } som.virar(0.9); let pousou = false; c.u.uImp.value = 0; void this.anima(1.7, (k) => { c.u.uImp.value = k; }, 0.24); void this.anima(0.01, () => this.luzes.soltar(elementoDe(c.d.id), c.malha.matrix, c.d.inv), 0.62);
