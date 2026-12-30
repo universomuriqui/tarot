@@ -40,15 +40,18 @@ export function cascata(t: number, i: number, n: number, lado: number, fila: num
   const inicio = .26 + .34 * i / n;
   const solta = fase(t, inicio, inicio + .075);
   const entra = fase(t, inicio + .055, inicio + .115);
-  const junta = fase(t, .715, .84);
-  const ponte = fase(t, .84, .89) * (1 - fase(t, .89, .985));
+  const junta = fase(t, .696, .818);
+  // O arco se desfaz de baixo para cima. A camada seguinte sempre se ergue
+  // pelo menos tanto quanto a anterior durante a volta à mesa.
+  const atraso = .060 * i / n;
+  const ponte = fase(t, .81, .87) * (1 - fase(t, .87 + atraso, .94 + atraso));
   const pressao = prepara * (1 - solta);
   const de = fila + (lado > 0 ? esquerda : 0);
   return {
-    x: lado * (.415 * abre - .16 * entra) * (1 - junta),
-    y: (de + .5 + (i - de) * prepara) * esp + .09 * pressao + .048 * ponte,
-    inclinacao: -lado * .24 * pressao,
-    curva: .032 * pressao - .048 * ponte,
+    x: lado * (.443 * abre - .188 * entra) * (1 - junta),
+    y: (de + .5 + (i - de) * prepara) * esp + .126 * pressao + .092 * ponte,
+    inclinacao: -lado * .335 * pressao,
+    curva: .048 * pressao - .092 * ponte,
     alinha: 1 - abre + junta,
   };
 }
@@ -62,10 +65,11 @@ export function sobremao(t: number, bloco: number) {
   const cai = fase(t, inicio + .025, inicio + .19);
   const naMao = ergue * (1 - volta);
   return {
-    x: -.38 * naMao,
-    z: .31 * naMao + .095 * (volta - cai),
-    altura: .32 * ergue * (1 - cai),
-    inclinacao: -.15 * naMao,
+    x: -.47 * naMao,
+    z: .33 * naMao + .14 * (volta - cai),
+    altura: .39 * ergue * (1 - cai),
+    inclinacao: -.20 * naMao,
+    curva: .03 * naMao,
   };
 }
 
@@ -84,4 +88,33 @@ export function entrega(k: number, repouso: number, distancia: number) {
     curva: .038 * arco + .009 * 4 * desliza * (1 - desliza),
     pulso: arco * (1 - voo),
   };
+}
+
+// A mão conduz a quina, depois o peso troca de lado antes de tocar o pano.
+// A torção nunca consome toda a folga da inclinação longitudinal.
+export function quina(k: number, lado: number) {
+  const u = fase(k, 0, 1);
+  const arco = 4 * u * (1 - u);
+  return {
+    torcao: lado * .048 * arco * (1 - 2 * u),
+    longitudinal: .025 * arco,
+    lateral: lado * .21 * arco * (1 - .7 * u),
+  };
+}
+
+// Deslocamento real da câmera da gravura. O plano do assunto fica imóvel
+// e o fundo se desloca suavemente entre o início e o fim da ação.
+export function olhar(p: number, sobria: boolean): [number, number] {
+  if (p <= 0 || p >= 1) return [0, 0];
+  const u = fase(p, 0, 1), k = Math.sin(Math.PI * u) * (sobria ? .42 : 1);
+  return [.22 * k * Math.cos(Math.PI * u), .12 * k];
+}
+
+// A luz percorre o relevo da gravura enquanto a figura age. O instante,
+// inclusive ao pausar no Estudo, determina toda a pose. Ângulos em radianos.
+export function relevo(p: number, sobria: boolean) {
+  const intensidade = sobria ? .38 : 1;
+  const vida = intensidade * .85 * fase(p, 0, .46) * (1 - fase(p, .46, 1));
+  const rumo = intensidade * (.39 * fase(p, 0, .40) - .52 * fase(p, .40, .81) + .13 * fase(p, .81, 1));
+  return { vida, rumo };
 }

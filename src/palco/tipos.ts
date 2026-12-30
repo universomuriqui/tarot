@@ -5,7 +5,7 @@ export interface Realce { casa: string; x: number; y: number; r: number }
 export interface Marca { casa: string; num: string; nome: string; x: number; y: number; rot: number }
 export type Vista = 'inicio' | 'sentada' | 'topo';
 export interface Margens { e: number; t: number; d: number; b: number }
-export interface Qualidade { nivel: 'alta' | 'media' | 'economica'; movimento: boolean }
+export interface Qualidade { automatica?: boolean; nivel: 'alta' | 'media' | 'economica'; movimento: boolean }
 export interface EventosPalco { carta: (casa: string) => void; monte: () => void; leque: (i: number, toque: boolean) => void; vazio: () => void; mexeu?: () => void; moveu?: (casa: string, x: number, y: number) => void; perdeu?: () => void }
 export interface Palco {
   readonly tipo: '3d' | '2d'; readonly el: HTMLElement;

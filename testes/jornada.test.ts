@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { acrescentarRetorno, normalizarRetorno, normalizarRetornos, LIMITE_RETORNOS, LIMITE_TEXTO } from '../src/jogo/jornada.ts';
+const r = {id:'a', quando:'2026-12-29T00:00:00Z', estado:'mudou', fatos:'  conversei com alguém  ', reflexao:'aprendi algo', proximo:'', aMais:'não guardar'};
+test('retorno é explícito, estruturado, com campos limitados e sem campos extras',()=>{const x=normalizarRetorno({...r,reflexao:'x'.repeat(2000)})!; assert.equal(x.fatos,'conversei com alguém'); assert.equal(x.reflexao.length,LIMITE_TEXTO); assert.equal('aMais' in x,false); assert.equal(normalizarRetorno({...r,estado:'invalido'}),null); assert.equal(normalizarRetorno({...r,quando:'inválido'}),null);assert.equal(normalizarRetorno({...r,id:'<x>'}),null);});
+test('histórico ordenado, sem duplicação; compatível com registros antigos sem retornos',()=>{assert.deepEqual(normalizarRetornos(undefined),[]); const a=acrescentarRetorno(undefined,r)!; const b=acrescentarRetorno(a,{...r,id:'b',quando:'2027-01-01'})!;assert.deepEqual(b.map(x=>x.id),['b','a']); assert.equal(acrescentarRetorno(b,r),null);assert.equal(normalizarRetornos([r,r,{}]).length,1);assert.equal(a.length,1);});
+test('não descarta história silenciosamente quando se atinge o limite',()=>{const l=Array.from({length:LIMITE_RETORNOS},(_,i)=>({...r,id:String(i)}));assert.equal(acrescentarRetorno(l,r),null);});

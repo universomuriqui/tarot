@@ -6,7 +6,7 @@ import type { Tema } from '../leitura/frases.ts'; import type { Retrato } from '
 
 export type Modo = 'guiado' | 'livre' | 'dois' | 'estudo';
 export type Fase = 'preparar' | 'embaralhar' | 'distribuir' | 'revelar' | 'ler' | 'fim';
-export interface Versao { quando: string; recusas: string[]; resposta: 'primeira' | 'segunda' | null; contexto: string; tema?: Tema; retrato?: Retrato | null }
+export interface Versao { quando: string; recusas: string[]; resposta: 'primeira' | 'segunda' | null; contexto: string; tema?: Tema; retrato?: Retrato | null; passo?: Passo | null }
 /** o que a pessoa decidiu fazer, com hora ou lugar, e quando quer voltar a isso */
 export interface Passo { texto: string; quando: string; volta: string | null; casa?: string; estado?: 'feito' | 'parte' | 'nao'; nota?: string }
 export interface Sessao {
@@ -52,9 +52,13 @@ export function proximaEtapa(s: Sessao): Sessao { if (!temProximaEtapa(s)) retur
 export const irParaEtapa = (s: Sessao, e: number): Sessao => (s.mesas[e] ? { ...s, etapa: e, fase: s.abertas[e].length >= s.mesas[e].casas.length ? 'ler' : 'revelar' } : s);
 
 /** troca de hipótese ou de contexto: a leitura anterior fica guardada */
-export function reler(s: Sessao, l: Partial<Sessao['leitura']>, quando = new Date().toISOString(), tema: Tema = s.tema): Sessao { return { ...s, tema, versoes: [...s.versoes, { quando, ...s.leitura, recusas: s.leitura.recusas.slice(), tema: s.tema, retrato: s.retrato ?? null }], leitura: { ...s.leitura, ...l } }; }
+export function reler(s: Sessao, l: Partial<Sessao['leitura']>, quando = new Date().toISOString(), tema: Tema = s.tema): Sessao { return { ...s, tema, versoes: [...s.versoes, { quando, ...s.leitura, recusas: s.leitura.recusas.slice(), tema: s.tema, retrato: s.retrato ?? null, ...(s.passo ? { passo: { ...s.passo } } : {}) }], leitura: { ...s.leitura, ...l } }; }
 /** a situação mudou ou foi contada agora: as cartas ficam, a versão anterior também */
-export const contar = (s: Sessao, r: Retrato, tema: Tema, quando?: string): Sessao => ({ ...reler(s, {}, quando, tema), retrato: r, marcas: {} });
+export const contar = (s: Sessao, r: Retrato, tema: Tema, quando?: string): Sessao => {
+  const mudou = JSON.stringify(s.retrato ?? {}) !== JSON.stringify(r);
+  // Uma ação combinada para o contexto anterior continua nas versões, não na nova resposta.
+  return { ...reler(s, mudou ? { recusas: [], resposta: null, contexto: '' } : {}, quando, tema), retrato: r, marcas: {}, ...(mudou ? { passo: null } : {}) };
+};
 export const encerrar = (s: Sessao): Sessao => ({ ...s, fase: 'fim' });
 
 /** Cruz Celta de Waite: repetir com a décima carta como Significador, quando ela é dúbia ou figura da corte */

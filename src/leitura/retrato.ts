@@ -1,6 +1,8 @@
 // O retrato da situação: o que a pessoa conta antes de abrir as cartas. Fica no aparelho.
 // Texto livre é lido por uma lista de palavras; o jogo mostra o que reconheceu e a pessoa corrige.
 import type { Tema } from './frases.ts';
+import { analisarNarrativa, type ContextoNarrativo, type Narrativa } from './narrativa.ts';
+export * from './narrativa.ts';
 export type Area = 'amor' | 'familia' | 'trabalho' | 'dinheiro' | 'estudo' | 'escolha' | 'perda' | 'eu';
 export type Momento = 'comeco' | 'meio' | 'travado' | 'fim';
 export type Sentir = 'medo' | 'tristeza' | 'raiva' | 'duvida' | 'esperanca';
@@ -10,7 +12,7 @@ export const FOCOS = {
   padrao: 'O que se repete', meta: 'O que quero alcançar',
 };
 export type Foco = keyof typeof FOCOS;
-export interface Retrato { foco?: Foco; area?: Area; assunto?: string; momento?: Momento; sentir?: Sentir; busca?: Busca }
+export interface Retrato { contexto?: ContextoNarrativo; foco?: Foco; area?: Area; assunto?: string; momento?: Momento; sentir?: Sentir; busca?: Busca }
 interface AreaTxt { rot: string; onde: string; np: string; quem: string; tema: Tema }
 export const AREAS: Record<Area, AreaTxt> = {
   amor: { rot: 'Amor', onde: 'No amor', np: 'a vida amorosa', quem: 'a outra pessoa', tema: 'vinculos' }, familia: { rot: 'Família e amigos', onde: 'Entre família e amigos', np: 'a convivência com os seus', quem: 'essa pessoa', tema: 'vinculos' },
@@ -35,7 +37,7 @@ export const ASSUNTOS: Record<Area, Record<string, Assunto>> = {
     amizade: ['Amizade', 'essa amizade', /\b(amig[oa]s?\b|amizade|melhor amig)/, 'essa pessoa'], cuidar: ['Cuidar de alguém', 'o cuidado com essa pessoa', /\b(cuid(o|ar|ando) (da|do|de) (minha|meu|alguem|uma|um|minhas|meus)|acamad|idos[oa] (em|na|aqui))/, 'quem recebe o seu cuidado'],
   },
   trabalho: {
-    busca: ['Procurar emprego', 'a busca por trabalho', /\b(desempreg|procur(o|ando|ar) (um )?(emprego|trabalho|vaga)|entrevista|curriculo|vaga\b|processo seletivo|perdi (o|meu) emprego|fui (demitid|mandad))/, 'quem seleciona'],
+    busca: ['Procurar emprego', 'a busca por trabalho', /\b(desempreg|demitid[oa]s?\b|demitir\b|perder (o|meu) emprego|procur(o|ando|ar) (um )?(emprego|trabalho|vaga)|entrevista|curriculo|vaga\b|processo seletivo|perdi (o|meu) emprego|fui (demitid|mandad))/, 'quem seleciona'],
     mudar: ['Mudar de emprego ou de área', 'a mudança de trabalho', /\b((mudar|trocar|sair) (de|do|deste|desse|no meu)( meu)? (emprego|trabalho|area|carreira|empresa|profissao)|transicao de carreira|pedir (as contas|demissao)|pedir demissao|novo emprego|proposta de (emprego|trabalho))/, 'a outra parte'],
     clima: ['Chefia ou colegas', 'a convivência no trabalho', /\b(chefe|chefia|gerente|colega(s)? (de|do) (trabalho|servico)|equipe|meu time|supervisor|patrao|patroa|reuniao)/, 'essa pessoa do trabalho'],
     carga: ['Trabalho demais', 'o excesso de trabalho', /\b(sobrecarreg|trabalh(o|ando) demais|trabalho demais|muito trabalho|hora extra|sem folga|esgotad[oa] (do|no|com o) (trabalho|servico)|burnout|prazo)/, 'quem divide o trabalho com você'],
@@ -48,7 +50,7 @@ export const ASSUNTOS: Record<Area, Record<string, Assunto>> = {
     compra: ['Uma compra grande', 'essa compra', /\b(comprar (um|uma|a|o) (casa|apartamento|carro|terreno|moto|imovel)|financiamento|reforma (da casa|do ap))/, 'a outra parte'],
   },
   estudo: {
-    prova: ['Prova ou concurso', 'a preparação para a prova', /\b(prova|concurso|vestibular|enem\b|oab\b|exame da ordem|banca|tcc\b|dissertacao|tese\b)/, 'quem avalia'], curso: ['Curso ou faculdade', 'o curso', /\b(faculdade|curso|universidade|mestrado|doutorado|escola|matricula|estud(o|ar|ando|os)\b|aula)/, 'quem ensina você'],
+    prova: ['Prova ou concurso', 'a preparação para a prova', /\b(provas?\b|concurso|vestibular|enem\b|oab\b|exame da ordem|banca|tcc\b|dissertacao|tese\b)/, 'quem avalia'], curso: ['Curso ou faculdade', 'o curso', /\b(faculdade|curso|universidade|mestrado|doutorado|escola|matricula|estud(o|ar|ando|os)\b|aula)/, 'quem ensina você'],
     criar: ['Um trabalho criativo', 'esse trabalho criativo', /\b(escrev(er|endo|o) (um|meu|uma|livro)|livro|musica|compor|pint(ar|ura|ando)|desenh|fotograf|artista|minha arte|criativ|podcast|canal\b|teatro|danc(a|ar))/, 'quem vai ver o que você faz'], bloqueio: ['Bloqueio', 'o bloqueio', /\b(bloqueio|procrastin|nao consigo (escrever|criar|estudar|me concentrar|comecar a estudar)|travei (no|na)|falta de inspiracao)/, 'quem acompanha isso'],
     aprender: ['Aprender algo novo', 'esse aprendizado', /\b(aprender|aprendendo|idioma|ingles|instrumento|violao|programar)/, 'quem ensina você'],
   },
@@ -90,9 +92,13 @@ const S_MOM: [Momento, RegExp][] = [['travado', /\b(travad|parad[oa]\b|empacad|e
 const S_SEN: [Sentir, RegExp][] = [['medo', /\b(medo|receio|ansios|ansiedade|angustia|preocupad|preocupacao|insegur|aperto no peito|pavor|panico|apavorad|tensa\b|tenso\b|nervos)/], ['raiva', /\b(raiva|odio|magoad|magoa|injust|revoltad|irritad|furios|ressentid|ressentiment|indignad)/], ['tristeza', /\b(trist|chor(o|ando|ei|ar)|saudade|desanimad|cansad|cansac|exaust|deprimid|sem animo|vazi[oa]|solidao|sozinh)/], ['duvida', /\b(duvida|nao sei|confus|dividid|incert|indecis|sera que|perdid[oa])/], ['esperanca', /\b(esperanc|animad|empolgad|feliz|vontade|sonh|quero muito|content|apaixonad|otimis)/]];
 const S_BUS: [Busca, RegExp][] = [['conversar', /\b(conversar com|falar com|dizer (a|para|pra) (ele|ela|meu|minha)|como (falo|conto|digo)|pedir desculpa|contar (a|para|pra) )/], ['escolher', /\b(escolh|decid|decis| ou (nao|fico|vou|saio|continuo|ficar|ir|sair|aceit)|qual (dos|das|caminho)|devo\b)/], ['aceitar', /\b(aceitar (que|isso|o fim|a perda)|superar|seguir em frente|deixar (ir|para tras|pra tras)|esquecer|me perdoar|perdoar|fazer as pazes|conviver com)/], ['agir', /\b(o que (eu )?(faco|fazer|devo fazer)|como (eu )?(faco|consigo|posso|sair|resolver|lidar|comecar)|proximo passo|resolver|preciso (de )?(fazer|agir|sair|resolver))/], ['entender', /\b(entender|por ?que\b|porque sera|o que (esta acontecendo|significa|ele|ela)|compreender|saber (se|o que))/]];
 /** o sinal não vale quando vem logo depois de “não”, “sem” ou “nem”: “não tenho medo” */
-const nega = (t: string, i: number) => !/\bnao sei se $/.test(t.slice(0, i)) && /\b(nao|sem|nem|nunca)( \w+){0,2} $/.test(t.slice(Math.max(0, i - 28), i));
+const nega = (t: string, i: number) => {
+  const antes = t.slice(Math.max(0, i - 55), i);
+  const local = antes.split(/\b(?:mas|porem|agora|hoje)\b/).at(-1)!;
+  return !/\bnao sei se $/.test(local) && /\b(nao|sem|nem|nunca)( mais| estou mais)?( \w+){0,2} $/.test(local);
+};
 const acha = (t: string, re: RegExp, comNega = true): string | null => { const g = new RegExp(re.source, 'g'); for (let m = g.exec(t); m; m = g.exec(t)) { if (!m[0].trim()) { g.lastIndex++; continue; } if (/^(nao|sem|ninguem)/.test(m[0].trim()) || !comNega || !nega(t, m.index)) return m[0].trim(); } return null; };
-export interface Leu { retrato: Retrato; vi: string[]; aviso: Aviso | null }
+export interface Leu { narrativa: Narrativa; retrato: Retrato; vi: string[]; aviso: Aviso | null }
 export type Aviso = 'vida' | 'violencia' | 'saude' | 'justica' | 'aposta';
 const S_AVISO: [Aviso, RegExp][] = [
   ['vida', /\b(me matar|suicid|tirar (a )?minha (propria )?vida|(nao|sem) (quero|querer|aguento|vontade de|consigo) (mais )?viver|(quero|queria|vontade de|pensando em|prefiro) (morrer|sumir de vez|desaparecer de vez)|acabar com (a )?minha vida|dar (um )?fim (na|a) minha vida|me (machucar|cortar|ferir)|nao ver(ia|ei)? (mais )?sentido em viver|melhor (morrer|morta|morto|sem mim))/],
@@ -101,14 +107,59 @@ const S_AVISO: [Aviso, RegExp][] = [
 /** devolve o trecho como a pessoa escreveu, com acento */
 const comoEscrito = (txt: string, x: string) => { const w = txt.split(/\s+/).map((y) => y.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '')).filter(Boolean), n = w.map(limpo), k = x.split(' ').length; for (let i = 0; i + k <= w.length; i++) if (n.slice(i, i + k).join(' ').startsWith(x)) return w.slice(i, i + k).join(' ').toLowerCase(); return x; };
 export function lerRelato(txt: string): Leu {
-  const t = limpo(txt), r: Retrato = {}, vi: string[] = []; if (!t) return { retrato: r, vi, aviso: null }; const viu = (x: string | null) => { const o = x && comoEscrito(txt, x); if (o && !vi.includes(o)) vi.push(o); return x; };
-  // o assunto mais específico vence: vale a ordem dentro da área e o tamanho do trecho reconhecido
-  let m = { p: 0, a: null as Area | null, k: '', x: '' }; for (const a of Object.keys(ASSUNTOS) as Area[]) { const geral = GERAIS.find((g) => g[0] === a); const bonus = geral && acha(t, geral[1]) ? 1.5 : 0, ks = Object.keys(ASSUNTOS[a]); ks.forEach((k, i) => { const x = acha(t, ASSUNTOS[a][k][2]); if (!x) return; const generico = /^(trabalho|emprego|servico|familia|estud|dinheiro|amig|projeto|escolh|decid|decis|curso|perdid|cansa|proposta|nao sei)/.test(x); const p = 3 + Math.min(4, x.length / 6) + bonus - (generico ? 2.2 : 0) - i * 0.05 - (a === 'escolha' || a === 'eu' ? 1.2 : 0) + (a === 'perda' && k === 'luto' ? 3 : 0) + (k === 'negocio' && x.startsWith('abrir ') ? 2 : 0); if (p > m.p) m = { p, a, k, x }; }); }
-  if (m.a) { r.area = m.a; r.assunto = m.k; viu(m.x); } else for (const [a, re] of GERAIS) { const x = acha(t, re); if (x) { r.area = a; viu(x); break; } }
+  const t = limpo(txt), r: Retrato = {}, vi: string[] = [];
+  // Os avisos continuam independentes das sugestões e dos limites da revisão.
+  const aviso = S_AVISO.find(([, re]) => re.test(t))?.[0] ?? null;
+  const viu = (x: string) => {
+    const o = comoEscrito(txt, x);
+    if (o && !vi.includes(o)) vi.push(o);
+  };
+  const candidatos: { p: number; a: Area; k: string; x: string }[] = [];
+  for (const a of Object.keys(ASSUNTOS) as Area[]) {
+    const geral = GERAIS.find((g) => g[0] === a);
+    const bonus = geral && acha(t, geral[1]) ? 1.5 : 0;
+    Object.keys(ASSUNTOS[a]).forEach((k, i) => {
+      const x = acha(t, ASSUNTOS[a][k][2]);
+      if (!x) return;
+      const generico = /^(trabalho|emprego|servico|familia|estud|dinheiro|amig|projeto|escolh|decid|decis|curso|perdid|cansa|proposta|nao sei)/.test(x);
+      const p = 3 + Math.min(4, x.length / 6) + bonus - (generico ? 2.2 : 0) - i * 0.05
+        - (a === 'escolha' || a === 'eu' ? 1.2 : 0) + (a === 'perda' && k === 'luto' ? 3 : 0)
+        + (k === 'negocio' && x.startsWith('abrir ') ? 2 : 0);
+      if (p > 0) candidatos.push({ p, a, k, x });
+    });
+  }
+  candidatos.sort((a, b) => b.p - a.p);
+  const m = candidatos[0];
+  if (m) { r.area = m.a; r.assunto = m.k; viu(m.x); } else for (const [a, re] of GERAIS) { const x = acha(t, re); if (x) { r.area = a; viu(x); break; } }
   // A dúvida não nega o pedido em “não sei o que fazer”.
   const busca = t.replace(/\bnao sei (?=(?:o que|como|se) )/g, 'sei ');
-  for (const [k, re] of S_MOM) { const x = acha(t, re); if (x) { r.momento = k; viu(x); break; } } for (const [k, re] of S_SEN) { const x = acha(t, re); if (x) { r.sentir = k; viu(x); break; } } for (const [k, re] of S_BUS) { const x = acha(busca, re); if (x) { r.busca = k; viu(x); break; } }
-  let aviso: Aviso | null = null; for (const [k, re] of S_AVISO) if (new RegExp(re.source).test(t)) { aviso = k; break; } return { retrato: r, vi, aviso };
+  // Uma mudança expressa no presente tem precedência sobre o que se sentia antes.
+  const atual = t.split(/\b(?:agora|hoje|atualmente|neste momento)\b/).at(-1)!;
+  for (const parte of atual === t ? [t] : [atual, t]) {
+    if (!r.momento) for (const [k, re] of S_MOM) { const x = acha(parte, re); if (x) { r.momento = k; viu(x); break; } }
+    if (!r.sentir) {
+      const pessoal = parte.replace(/\b(?:ele|ela|meu \w+|minha \w+) (?:tem|sente|esta|anda|ficou) [^,.;?!]*?(?=\b(?:eu|mas|porem)\b|[,.;?!]|$)/g, ' ');
+      for (const [k, re] of S_SEN) { const x = acha(pessoal, re); if (x) { r.sentir = k; viu(x); break; } }
+    }
+  }
+  for (const [k, re] of S_BUS) { const x = acha(busca, re); if (x) { r.busca = k; viu(x); break; } }
+  // Uma pista por tema. Não sugerir "projeto" só porque já se leu "proposta de trabalho".
+  const temas: Narrativa['temas'] = [];
+  for (const { a, k, x } of candidatos) {
+    if (a === r.area && k === r.assunto) continue;
+    if (a === 'escolha' && k === 'adiada' && /^(nao sei|decid|escolh)/.test(x)) continue;
+    if (a === 'amor' && k === 'distancia' && /^(brig|nao )/.test(x) && !acha(t, GERAIS[0][1])) continue;
+    if (a === 'trabalho' && k === 'projeto' && a === r.area && /^(meu )?(emprego|trabalho|servico)$/.test(x)) continue;
+    if (a === r.area || temas.some(u => u.valor.area === a)) {
+      if (/^(trabalho|emprego|familia|dinheiro|estud|curso|projeto)/.test(x)) continue;
+      if (temas.some(u => u.valor.area === a)) continue;
+    }
+    if (m.x.includes(x) || temas.some(u => u.trecho && limpo(u.trecho).includes(x))) continue;
+    temas.push({ valor: { area: a, assunto: k }, trecho: comoEscrito(txt, x) });
+    if (temas.length === 3) break;
+  }
+  const narrativa = analisarNarrativa(txt, temas, limpo);
+  return { retrato: r, vi, aviso, narrativa };
 }
 export const AVISOS: Record<Aviso, { titulo: string; texto: string; pede: boolean }> = {
   vida: { titulo: 'Antes das cartas, você', texto: 'Se está difícil continuar, fale com alguém agora. No Brasil, o CVV atende de graça, a qualquer hora, pelo telefone 188 e pelo site cvv.org.br. Em risco imediato, ligue 192 ou 190. Se houver uma pessoa de confiança por perto, peça que ela fique com você. O tarô não serve para esta hora.', pede: true },

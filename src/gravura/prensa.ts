@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Cena, comum, T } from './nucleo';
 
+const vertical = new THREE.Vector3(0, 1, 0);
 const quad = /* glsl */`precision highp float; in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
 const FRAG = /* glsl */`
 precision highp float; precision highp int; in vec2 vUv; out vec4 cor;
@@ -13,9 +14,11 @@ float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1
 float zl(vec2 u){ float z=textureLod(tz,u,0.).r*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
 float idd(vec4 s){ return floor(s.b*255.+.5)*256.+floor(s.a*255.+.5); }
 vec3 ceu(vec2 u, out float ink){
-  ink=0.; vec2 q=u; q.x+=uPar.x*.02; q.y+=uPar.y*.02; float g=smoothstep(.12,.98,q.y+(ns(vec2(q.x*3.,q.y*2.)+uSemente)-.5)*.10); vec3 c=mix(uCeuB,uCeuA,g);
+  ink=0.; vec2 q=u; q.x+=uPar.x*.02; q.y+=uPar.y*.02; // As faixas mais altas correm à frente do horizonte, sem mover as figuras.
+  if(uCeu==2||uCeu==3) q.x-=uVida*(.035+.135*smoothstep(.3,1.,q.y));
+  float g=smoothstep(.12,.98,q.y+(ns(vec2(q.x*3.,q.y*2.)+uSemente)-.5)*.10); vec3 c=mix(uCeuB,uCeuA,g);
   vec2 p=(q-uCentro)*vec2(uRes.x/uRes.y,1.); float an=atan(p.y,p.x), r=length(p); float px=1./uRes.y;
-  if(uCeu==1){ float a=an/6.28318*uN; float w=abs(fract(a)-.5); float larg=.10+.05*ns(vec2(floor(a)*3.1,r*7.)); float d=(w-larg)*6.28318*r/uN; float k=(1.-smoothstep(-px,px,d))*smoothstep(.02,.10,r)*step(.18,ns(vec2(floor(a)*5.3,r*9.+uSemente))); c=mix(c,uCeuC,k*uCeuF); }
+  if(uCeu==1){ float a=an/6.28318*uN-uVida*.48; float w=abs(fract(a)-.5); float larg=.10+.05*ns(vec2(floor(a)*3.1,r*7.)); float d=(w-larg)*6.28318*r/uN; float k=(1.-smoothstep(-px,px,d))*smoothstep(.02,.10,r)*step(.18,ns(vec2(floor(a)*5.3,r*9.+uSemente))); c=mix(c,uCeuC,k*uCeuF); }
   else if(uCeu==2){ float y=q.y*uN+(ns(vec2(q.x*5.,q.y*9.)+uSemente)-.5)*1.3; float w=abs(fract(y)-.5); float k=(1.-smoothstep(.10,.10+fwidth(y)*1.5,w*(1.2-ns(vec2(q.x*7.,floor(y)*2.7))*.9)))*step(.35,ns(vec2(q.x*4.+floor(y)*1.9,floor(y)))); c=mix(c,uCeuC,k*uCeuF); }
   else if(uCeu==3){ float y=(q.y*1.0+q.x*.18)*uN+(ns(q*vec2(6.,9.)+uSemente)-.5)*1.5; float w=abs(fract(y)-.5); float k=(1.-smoothstep(.05,.05+fwidth(y)*1.5,w))*smoothstep(.45,.62,ns(vec2(q.x*13.+floor(y)*3.3,floor(y)*1.7+uSemente))); c=mix(c,uCeuC,k*uCeuF); }
   else if(uCeu==4||uCeu==6){ float inc=uCeu==4?.24:2.6; vec2 e=uCeu==4?vec2(q.x+q.y*inc,q.y):vec2(q.y+q.x*.42,q.x); float x=e.x*uN; float id=floor(x); float yy=e.y*(uCeu==4?5.:3.4)+h1(vec2(id,3.))*9.+uTempo*(uCeu==4?2.2:-1.1); float seg=step(uCeu==4?.45:.52,fract(yy)*(.6+.6*h1(vec2(id,floor(yy))))); float w=abs(fract(x)-.5); ink=(1.-smoothstep(.05,.05+fwidth(x)*1.6,w))*seg*uCeuF*step(.3,h1(vec2(id,9.))); }
@@ -71,12 +74,15 @@ export class Prensa {
     this.mrt = new THREE.WebGLRenderTarget(w, h, { count: 2, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
   }
   /** imprime a cena. ss = superamostragem interna */
-  imprimir(c: Cena, alvo: THREE.WebGLRenderTarget | null, w: number, h: number, o: { ss?: number; par?: [number, number]; vida?: number; estilo?: number; semente?: number; linha?: number } = {}) {
+  imprimir(c: Cena, alvo: THREE.WebGLRenderTarget | null, w: number, h: number, o: { ss?: number; par?: [number, number]; vida?: number; rumo?: number; estilo?: number; semente?: number; linha?: number } = {}) {
     const r = this.r, ss = o.ss ?? 1, W = Math.round(w * ss), H = Math.round(h * ss); this.tamanho(W, H);
     const antigo = r.getRenderTarget(), auto = r.autoClear, cs = new THREE.Color(); r.getClearColor(cs); const ca = r.getClearAlpha(), tm = r.toneMapping, sh = r.shadowMap.enabled; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = false; r.autoClear = true;
-    comum.uPx.value = W / 756; comum.uVida.value = o.vida ?? 0; comum.uEstilo.value = o.estilo ?? 0; comum.uLuz.value.copy(c.luz); const cam = c.enquadrar(o.par ?? [0, 0], w / h); c.cena.updateMatrixWorld(true);
+    comum.uPx.value = W / 756; comum.uVida.value = o.vida ?? 0; comum.uEstilo.value = o.estilo ?? 0; const luz = comum.uLuz.value.copy(c.luz);
+    // A mesma direção governa as hachuras e a sombra projetada. Preserva a luz original da cena.
+    if (o.rumo) luz.applyAxisAngle(vertical, o.rumo);
+    const cam = c.enquadrar(o.par ?? [0, 0], w / h); c.cena.updateMatrixWorld(true);
     if (!c.semSombra) {
-      const L = this.camL, R = c.raioSombra; L.left = -R; L.right = R; L.top = R; L.bottom = -R; L.near = 0.1; L.far = R * 6; L.position.copy(c.alvoSombra).addScaledVector(c.luz, R * 3); L.up.set(0, 1, 0); L.lookAt(c.alvoSombra); L.updateProjectionMatrix(); L.updateMatrixWorld(true);
+      const L = this.camL, R = c.raioSombra; L.left = -R; L.right = R; L.top = R; L.bottom = -R; L.near = 0.1; L.far = R * 6; L.position.copy(c.alvoSombra).addScaledVector(luz, R * 3); L.up.set(0, 1, 0); L.lookAt(c.alvoSombra); L.updateProjectionMatrix(); L.updateMatrixWorld(true);
       comum.uTemSombra.value = 0; comum.uSombra.value = null; c.cena.overrideMaterial = this.matSombra; r.setRenderTarget(this.sombra); r.setClearColor(0xffffff, 1); L.layers.set(0); r.render(c.cena, L); c.cena.overrideMaterial = this.matSombraI; L.layers.set(1); r.autoClear = false; r.render(c.cena, L); r.autoClear = true; c.cena.overrideMaterial = null;
       comum.uMatSombra.value.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse); comum.uSombra.value = this.sombra.depthTexture; comum.uTemSombra.value = 1;
     } else comum.uTemSombra.value = 0;

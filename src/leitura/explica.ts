@@ -1,7 +1,6 @@
 // A explicação pessoal de cada carta e a resposta da mesa.
 // Junta quatro coisas: a carta (base detalhada), a função da casa, a situação contada e as marcas que a pessoa fez.
 // A situação escolhe qual sentido da carta interessa; nunca troca a carta nem cria sentido novo. Método: docs/METODO.md.
-import { cruzar } from './cruzar.ts';
 import { lugarDe } from '../cartas/ancoras.ts';
 import type { Casa, Papel } from '../tiragens/tipos.ts';
 import type { Frase, Camada, NaMesa, Leitura } from './motor.ts';
@@ -77,19 +76,4 @@ export function perguntaFinal(l: Leitura, feitas: Record<string, Trecho>, r: Ret
 }
 
 /* ---------- a resposta da mesa inteira ---------- */
-export interface Resposta { cruzamentos: Trecho[]; trouxe: string; partes: Trecho[]; passo: Trecho | null; reconhecidas: string[]; recusadas: string[] }
-const ORDEM: Record<'centro' | 'contra' | 'ajuda' | 'direcao', Papel[]> = { centro: ['sit', 'eu', 'tema', 'vinc', 'resp', 'narra', 'area', 'tempo', 'inf', 'ent', 'base', 'pas', 'sig'], contra: ['obs', 'dese', 'inf', 'outro', 'ent'], ajuda: ['ori', 'rec', 'ideal', 'base'], direcao: ['des', 'prox', 'sint', 'resp', 'opB'] };
-/** monta a resposta com as cartas da mesa; o que a pessoa recusou não entra, o que reconheceu vem primeiro */
-export function responder(F: Record<string, Fundo>, m: { casas: Casa[]; postas: NaMesa[]; ler: string[] }, r: Retrato, l: Leitura | null, marcas: Record<string, Marca> = {}): Resposta | null {
-  if (!temRetrato(r)) return null; const de = (id: string) => ({ k: m.casas.find((c) => c.id === id)!, p: m.postas.find((c) => c.casa === id)! }), ordem = [...new Set([...m.ler, ...m.casas.map((c) => c.id)])].map(de).filter((y) => y.k && y.p && F[y.p.id]); if (!ordem.length) return null;
-  const val = (c: string, campo: string) => marcas[`${c}.${campo}`], usados = new Set<string>(), A = AREAS[r.area];
-  const pega = (ps: Papel[], campo: string, reserva?: string | null) => { const nota = (y: (typeof ordem)[number]) => { const i = ps.indexOf(y.k.papel); return (i < 0 ? 20 : i) - (val(y.k.id, campo) === 'sim' ? 4 : 0) - (reserva === y.k.id ? 9 : 0); }; const l = ordem.filter((y) => !usados.has(y.k.id) && val(y.k.id, campo) !== 'nao' && y.k.papel !== 'sig').sort((a, b) => nota(a) - nota(b)); const e = l[0]; if (!e || (nota(e) >= 16 && m.casas.length > 3 && !reserva)) return null; usados.add(e.k.id); return e; };
-  const tr = (campo: string, titulo: string, texto: string, casa: string, regra: string): Trecho => ({ id: 'resp.' + campo, campo, titulo, texto, tipo: 'sugere', casas: [casa], ancoras: naImagem(de(casa).p.id, casa, texto), regra, fonte: 'inferência do jogo' });
-  const nm = (y: (typeof ordem)[number]) => `${Cap(oNome(y.p.id))}${m.casas.length > 1 ? `, ${com('em', 'a casa')} “${y.k.nome}”,` : ''}`, partes: Trecho[] = [], ar = (y: (typeof ordem)[number]) => F[y.p.id].ar[r.area];
-  const so = m.casas.filter((c) => c.papel !== 'sig').length === 1; const centro = pega(ORDEM.centro, 'area'); if (centro) partes.push(tr('centro', 'O centro', `${nm(centro)} mostra ${ar(centro)[0]}.`, centro.k.id, 'carta da situação, lida na área que você contou'));
-  if (so && centro) usados.clear(); const contra = pega(ORDEM.contra, 'cuidado', l?.tensao && !so ? (usados.has(l.tensao.a) ? l.tensao.b : l.tensao.a) : null); if (contra) partes.push(tr('contra', 'O que complica', `${so ? 'A mesma carta avisa' : nm(contra) + ' avisa'}: o risco é ${ar(contra)[1]}.`, contra.k.id, so ? 'o cuidado da mesma carta' : l?.tensao && [l.tensao.a, l.tensao.b].includes(contra.k.id) ? 'carta que mais contraria a primeira nesta mesa' : 'carta do obstáculo ou a mais próxima dessa função'));
-  if (so) usados.clear(); const ajuda = pega(ORDEM.ajuda, 'busca'); const b = r.busca ?? 'entender'; if (ajuda) partes.push(tr('ajuda', `Para ${BUSCAS[b][1]}`, `${so ? '' : nm(ajuda) + ' sugere: '}${so ? Cap(F[ajuda.p.id].bu[b]) : F[ajuda.p.id].bu[b]}.`, ajuda.k.id, 'carta de orientação ou recurso, lida pelo que você busca'));
-  const dir = so ? null : pega(ORDEM.direcao, 'area'); if (dir) { const tende = ['des', 'prox', 'sint'].includes(dir.k.papel); partes.push(tr('direcao', tende ? 'Para onde tende' : 'O que ainda conta', `${nm(dir)} ${tende ? 'aponta para' : 'lembra'} ${ar(dir)[0]}.${tende ? ' É uma tendência da imagem, não uma previsão.' : ''}`, dir.k.id, 'carta do desfecho ou do que se aproxima')); }
-  const dono = [ajuda, dir, centro, contra].find((y) => y && val(y.k.id, 'passo') !== 'nao'); const passo = dono ? { ...tr('passo', 'Um passo possível', Cap(ar(dono)[2]) + '.', dono.k.id, `passo ${/^a /.test(oNome(dono.p.id)) ? 'da' : 'do'} ${nome(dono.p.id)} para ${A.rot.toLowerCase()}`), porque: `Vem ${/^a /.test(oNome(dono.p.id)) ? 'da carta' : 'da carta'} ${nome(dono.p.id)}` } : null;
-  const lista = (v: Marca) => [...new Set(Object.entries(marcas).filter(([, x]) => x === v).map(([k]) => k.split('.')[0]))].filter((c) => m.postas.some((p) => p.casa === c)); return { cruzamentos: cruzar(ordem, r, l, lista('nao')), trouxe: devolve(r), partes, passo, reconhecidas: lista('sim'), recusadas: lista('nao') };
-}
+export { responder, type Resposta, type Evidencia } from './sintese.ts';

@@ -16,7 +16,7 @@ export interface Entrada {
 export interface LeituraCasa { casa: string; id: string; inv: boolean; titulo: string; pergunta: string; frases: Frase[] }
 export interface Grupo { titulo: string; casas: string[]; frases: Frase[] }
 export interface Tensao { a: string; b: string; eixo: Eixo; sentido: '+' | '-'; chave: string; forca: number }
-export interface Leitura { observacao: Frase[]; casas: LeituraCasa[]; relacoes: Frase[]; grupos: Grupo[]; sintese: Frase[]; alternativa: Frase | null; distingue: Frase | null; pergunta: Frase | null; experimento: Frase | null; tensao: Tensao | null; aberta: boolean; tentativas: number }
+export interface Leitura { eixosRecusados?: Eixo[]; semInterpretar?: boolean; observacao: Frase[]; casas: LeituraCasa[]; relacoes: Frase[]; grupos: Grupo[]; sintese: Frase[]; alternativa: Frase | null; distingue: Frase | null; pergunta: Frase | null; experimento: Frase | null; tensao: Tensao | null; aberta: boolean; tentativas: number }
 
 const JOGO = 'inferência do jogo', WAITE = 'waite-pkt', LISTA_EIXOS = Object.keys(EIXOS) as Eixo[];
 const PESO_EIXO: Record<Eixo, number> = { gente: 1.12, maos: 1, corpo: 0.92, olhar: 0.98, peso: 0.98, chao: 0.9, rumo: 1, luz: 0.86 };
@@ -81,13 +81,25 @@ function observar(ps: Peca[], ent: Entrada): Frase[] {
 function dois(a: Peca, b: Peca, e: Eixo): string { return `${No(a.id)}${inv(a)}, ${med(a, e)![1]}. ${No(b.id)}${inv(b)}, ${med(b, e)![1]}.`; }
 const anc = (ps: Peca[], e: Eixo): Ancora[] => ps.map((p) => ({ casa: p.casa, onde: med(p, e)?.[2] ?? 'gesto' }));
 
+/** A segunda leitura tem de ser exatamente a que foi oferecida, inclusive numa
+ * carta só e em casas de mesmo peso, em que o contraponto pode mudar de eixo. */
 export function ler(ent: Entrada): Leitura {
+  const l = interpretar(ent);
+  if (ent.resposta !== 'segunda' || !l.alternativa) return l;
+  const relato: Frase = { id: 'escolha', tipo: 'contou', texto: 'Você contou que a segunda leitura descreve melhor o que acontece.',
+    casas: [], ancoras: [], regra: 'resposta dada por você', fonte: 'o que você contou' };
+  const sintese = [...l.sintese.filter((f) => f.tipo === 'tradicao'), relato, l.alternativa];
+  return { ...l, sintese, alternativa: null, distingue: null, pergunta: null, experimento: null };
+}
+
+function interpretar(ent: Entrada): Leitura {
   const K = new Map(ent.casas.map((k) => [k.id, k])), ordem = new Map(ent.ler.map((c, i) => [c, i] as const).reverse()); const todas: Peca[] = ent.postas.map((p, i) => ({ ...p, k: K.get(p.casa)!, ordem: ordem.get(p.casa) ?? 100 + i })).sort((a, b) => a.ordem - b.ordem);
   const ps = todas.filter((p) => p.k.papel !== 'sig'), N = ps.length, por = new Map(todas.map((p) => [p.casa, p])), tema = ent.tema ?? 'geral', rec = ent.recusas ?? [], v = semente(ent.tiragem + todas.map((p) => p.casa + p.id + (p.inv ? 'i' : '')).join());
   const casas: LeituraCasa[] = todas.map((p) => ({ casa: p.casa, id: p.id, inv: p.inv, titulo: p.k.nome, pergunta: p.k.pergunta, frases: naCasa(p, !!ent.semInterpretar) }));
-  const vazia: Leitura = { observacao: [], casas, relacoes: [], grupos: [], sintese: [], alternativa: null, distingue: null, pergunta: null, experimento: null, tensao: null, aberta: false, tentativas: 0 };
+  const eixosRecusados = new Set(LISTA_EIXOS.filter((e) => rec.some((chave) => chave.endsWith(':' + e))));
+  const vazia: Leitura = { eixosRecusados: [...eixosRecusados], semInterpretar: !!ent.semInterpretar, observacao: [], casas, relacoes: [], grupos: [], sintese: [], alternativa: null, distingue: null, pergunta: null, experimento: null, tensao: null, aberta: false, tentativas: 0 };
   const S: Frase[] = [], diz = (tipo: Camada, texto: string, cs: Peca[], regra: string, ancoras: Ancora[] = [], fonte = JOGO): Frase => ({ id: 's' + S.length, texto, tipo, casas: cs.map((p) => p.casa), ancoras, regra, fonte });
-  if (ent.veredito) S.push(diz('tradicao', ent.veredito, ps, 'convenção declarada pela tiragem', [], 'definição da tiragem')); if (ent.semInterpretar) return { ...vazia, sintese: S };
+  if (ent.veredito) S.push(diz('tradicao', ent.veredito, ps, 'convenção declarada pela tiragem', [], 'definição da tiragem')); if (ent.semInterpretar || !N) return { ...vazia, sintese: S };
   const observacao = observar(ps, ent), F = (id: string, x: Omit<Frase, 'id'>): Frase => ({ id, ...x });
   if (N === 1) {
     const p = ps[0], t = BASE[p.id]; S.push(diz('ve', `${No(p.id)}${inv(p)}: ${t.gesto}.`, [p], 'gesto central da imagem', [{ casa: p.casa, onde: 'gesto' }])); S.push(diz('sugere', p.k.papel === 'ori' ? `A sugestão é ${t.ori}.` : `O dia pode ser olhado por aqui: ${t.nucleo}. ${Cap(t.sit)}.`, [p], `leitura da carta na função da casa “${p.k.nome}”`)); if (p.inv) S.push(diz('sugere', `Ela está invertida: ${t.inv}.`.replace(/^Ela/, /^a /.test(oNome(p.id)) ? 'Ela' : 'Ele').replace('invertida', /^a /.test(oNome(p.id)) ? 'invertida' : 'invertido'), [p], 'convenção de inversão'));
@@ -108,7 +120,6 @@ export function ler(ent: Entrada): Leitura {
     for (const e of LISTA_EIXOS) { const m = q.filter((p) => eff(p, e)), s = m.reduce((a, p) => a + Math.sign(eff(p, e)), 0); if (m.length >= 3 && Math.abs(s) === m.length && m.length / q.length >= 0.66) { g.push(F(id + 2, { tipo: 'sugere', texto: `Quase todas mostram ${s > 0 ? EIXOS[e].pos : EIXOS[e].neg}.`, casas: m.map((p) => p.casa), ancoras: anc(m.slice(0, 5), e), regra: `eco de gesto na medida “${EIXOS[e].nome}”`, fonte: JOGO })); break; } }
     grupos.push({ titulo: Cap(r.leitura), casas: q.map((p) => p.casa), frases: g }); }
   // hipótese principal
-  const eixosRecusados = new Map<string, number>(); for (const r of rec) { const e = r.split(':')[2]; if (e) eixosRecusados.set(e, (eixosRecusados.get(e) ?? 0) + 1); }
   const livres = T.filter((t) => !rec.includes(t.chave) && !eixosRecusados.has(t.eixo)); if (rec.length >= 3) return { ...vazia, observacao, relacoes, grupos, aberta: true, tentativas: rec.length };
   const t = livres[0] ?? null;
   if (!t) {
@@ -118,27 +129,24 @@ export function ler(ent: Entrada): Leitura {
     S.push(diz('sugere', `Quem dá direção é ${oNome(fim.id)}, ${emCasa(fim)}: ${tf.nucleo}.`, [fim], 'carta na casa de direção')); S.push(diz('ve', `Um detalhe pede cuidado: ${tf.contra}.`, [fim], 'detalhe visível que pode contrariar a hipótese')); S.forEach((f, i) => (f.id = 's' + i));
     return { ...vazia, observacao, relacoes, grupos, sintese: S, alternativa: F('alt', { tipo: 'sugere', texto: `Outra leitura possível: ${tf.alt}.`, casas: [fim.casa], ancoras: [], regra: 'segunda leitura da carta que dá direção', fonte: JOGO }), pergunta: F('perg', { tipo: 'sugere', texto: tf.perg, casas: [fim.casa], ancoras: [], regra: 'pergunta ligada à carta que dá direção', fonte: JOGO }), experimento: F('exp', { tipo: 'sugere', texto: tf.exp, casas: [fim.casa], ancoras: [], regra: 'experiência pequena e reversível', fonte: JOGO }) };
   }
-  const A = por.get(t.a)!, B = por.get(t.b)!, X = EIXOS[t.eixo], ta = BASE[A.id], tb = BASE[B.id], outras = ps.filter((p) => p !== A && p !== B), segunda = ent.resposta === 'segunda';
+  const A = por.get(t.a)!, B = por.get(t.b)!, X = EIXOS[t.eixo], ta = BASE[A.id], tb = BASE[B.id], outras = ps.filter((p) => p !== A && p !== B);
   const DIR = new Set<Papel>(['ori', 'sint', 'des']), lado = (A.k.papel === 'opA' && B.k.papel === 'opB') || (!!A.k.quem && !!B.k.quem && A.k.quem !== B.k.quem) || (A.k.papel === 'eu' && B.k.papel === 'outro'), eB = DIR.has(B.k.papel);
   const dir = outras.filter((p) => DIR.has(p.k.papel)).sort((a, b) => (a.k.papel === 'ori' ? 0 : a.k.papel === 'sint' ? 1 : 2) - (b.k.papel === 'ori' ? 0 : b.k.papel === 'sint' ? 1 : 2))[0] as Peca | undefined;
   // de que lado a mesa pende: a casa de direção decide; um obstáculo aponta para o lado oposto ao dele
   const cs = dir && !eB && dir.k.papel === 'ori' ? conselho(dir.id, t.eixo) : 0, vi = dir && !eB ? eff(dir, t.eixo) : 0, vd = cs || vi, discorda = !!cs && !!vi && Math.sign(vi) !== cs, sentido: '+' | '-' = vd ? (vd > 0 ? '+' : '-') : !eB && B.k.papel === 'obs' ? (t.sentido === '+' ? '-' : '+') : t.sentido, V = X[sentido];
   const push = (f: Frase) => { f.id = 's' + S.length; S.push(f); }, dito = ent.relacoes.some((r) => r.casas.length === 2 && r.casas.includes(A.casa) && r.casas.includes(B.casa));
   push(diz('ve', `${No(A.id)}${inv(A)}, ${emCasa(A)}: ${med(A, t.eixo)![1]}. ${No(B.id)}${inv(B)}, ${emCasa(B)}: ${med(B, t.eixo)![1]}.`, [A, B], `comparação de gestos na medida “${X.nome}” (${X.mede})`, anc([A, B], t.eixo)));
-  if (segunda) push(diz('contou', 'Você contou que a segunda leitura descreve melhor o que acontece. A mesa passa a ser lida por ela; a versão anterior continua guardada.', [], 'resposta dada por você', [], 'o que você contou')), push(diz('sugere', `Pode ser que ${V.alt}.`, [A, B], `hipótese contrária na medida “${X.nome}”`));
   const TESE = (): Frase => diz('sugere', V.tese[v % 2], [A, B, ...(vd && dir ? [dir] : [])], `tensão principal: maior oposição de gesto entre casas ${dito ? 'que o método põe em par' : 'de fundo e de direção'}${vd ? '; o sentido vem da casa de direção' : ''}`);
-  if (!segunda) {
-    if (lado) push(diz('sugere', `O que mais separa ${A.k.papel === 'opA' ? 'os dois caminhos' : 'as duas casas'} é ${X.lado}. De um lado, ${ta.nucleo}. Do outro, ${tb.nucleo}.`, [A, B], 'casas de mesmo peso comparadas pela maior oposição de gesto'));
+  if (lado) push(diz('sugere', `O que mais separa ${A.k.papel === 'opA' ? 'os dois caminhos' : 'as duas casas'} é ${X.lado}. De um lado, ${ta.nucleo}. Do outro, ${tb.nucleo}.`, [A, B], 'casas de mesmo peso comparadas pela maior oposição de gesto'));
     else if (eB) { push(TESE()); push(diz('sugere', `Se for isso, o assunto já não é só ${ta.nucleo}. Inclui ${tb.nucleo}.`, [A, B], 'núcleo da carta de fundo diante do núcleo da carta de direção')); }
     else if (B.k.papel === 'obs') push(diz('sugere', `A questão está em ${ta.nucleo}. O que a atravessa é ${tb.obs}.`, [A, B], 'carta central diante da carta de obstáculo'));
     else push(diz('sugere', `A mesa põe essas duas coisas frente a frente. O que está em jogo é ${X.lado}.`, [A, B], `maior oposição de gesto entre casas ${dito ? 'que o método põe em par' : 'desta mesa'}`));
-  }
   // a carta que modifica
   const ligada = (p: Peca) => ent.relacoes.some((r) => r.casas.length === 2 && r.casas.includes(p.casa) && (r.casas.includes(A.casa) || r.casas.includes(B.casa)));
   const mod = outras.map((p) => { const m = eff(p, t.eixo); return { p, m, w: (p === dir && !eB ? 6 : p.k.papel === 'inf' || p.k.papel === 'obs' || p.k.papel === 'eu' ? 1.6 : p.k.papel === 'rec' ? 1.2 : 0.4) + Math.abs(m) * 0.7 + (ligada(p) ? 0.6 : 0) - p.ordem * 0.01 }; }).sort((a, b) => b.w - a.w)[0];
   if (mod) { const { p } = mod, m = p === dir && discorda ? 0 : mod.m, tm = BASE[p.id], doLado = m && Math.sign(m) === Math.sign(eff(B, t.eixo)) ? B : A, cz = med(p, t.eixo), aa = cz ? anc([p], t.eixo) : [{ casa: p.casa, onde: 'gesto' }], R = m ? `carta que modifica a tensão, na mesma medida (“${X.nome}”)` : 'carta que modifica a tensão por outro gesto';
     if (p === dir && !eB) { const pp = p.k.papel, abre = pp === 'ori' ? 'A orientação' : pp === 'des' ? 'O desfecho provável' : 'A síntese', fala = pp === 'ori' ? `A sugestão é ${tm.ori}.` : pp === 'des' ? `Se nada mudar: ${tm.des}.` : `O que reúne a mesa é ${tm.nucleo}.`;
-      push(diz('sugere', m ? `${abre} fica mais perto ${doNome(doLado.id)}: ${no(p.id)}${inv(p)}, ${cz![1]}. ${fala}` : `${abre}, ${no(p.id)}${inv(p)}, propõe outro gesto: ${tm.gesto}. ${fala}`, [p, doLado], R, aa)); if (!segunda && !lado && vd) push(TESE()); }
+      push(diz('sugere', m ? `${abre} fica mais perto ${doNome(doLado.id)}: ${no(p.id)}${inv(p)}, ${cz![1]}. ${fala}` : `${abre}, ${no(p.id)}${inv(p)}, propõe outro gesto: ${tm.gesto}. ${fala}`, [p, doLado], R, aa)); if (!lado && vd) push(TESE()); }
     else { const pp = p.k.papel, f = pp === 'obs' ? `O que atravessa: ${tm.obs}.` : pp === 'rec' ? `Há com que contar: ${tm.rec}.` : pp === 'inf' ? (doLado === B ? `Empurra na mesma direção: ${tm.rec}.` : `Ajuda: ${tm.rec}. Cobra: ${tm.obs}.`) : pp === 'eu' ? `Quem consulta parte daqui: ${tm.sit}.` : Cap(tm.sit) + '.';
       push(diz('sugere', m ? `${ONome(p.id)}${inv(p)}, ${emCasa(p)}, pesa para o lado ${doNome(doLado.id)}: ${cz![1]}. ${f}` : `${ONome(p.id)}${inv(p)}, ${emCasa(p)}, muda o quadro por outro gesto: ${tm.gesto}. ${f}`, [p, doLado], R, aa)); }
   }
@@ -147,8 +155,8 @@ export function ler(ent: Entrada): Leitura {
   const guia = eB ? B : dir ?? B;
   const outraDiferenca = (): Frase => { const y = T.filter((x) => x.a === t.a && x.b === t.b && x.eixo !== t.eixo && !eixosRecusados.has(x.eixo))[0], e2 = y?.eixo; return e2 ? F('alt', { tipo: 'sugere', texto: `Outra leitura possível: que a diferença importante seja outra: ${EIXOS[e2].lado}. ${dois(A, B, e2)}`, casas: [A.casa, B.casa], ancoras: anc([A, B], e2), regra: `segunda maior oposição entre as mesmas casas (“${EIXOS[e2].nome}”)`, fonte: JOGO }) : F('alt', { tipo: 'sugere', texto: `Outra leitura possível: ${tb.alt}.`, casas: [B.casa], ancoras: [], regra: 'segunda leitura da mesma imagem', fonte: JOGO }); };
   return { ...vazia, observacao, relacoes, grupos, sintese: S, tensao: t, tentativas: rec.length,
-    alternativa: segunda ? null : lado ? outraDiferenca() : F('alt', { tipo: 'sugere', texto: `Outra leitura possível: que ${V.alt}.`, casas: [A.casa, B.casa], ancoras: anc([A, B], t.eixo), regra: `hipótese contrária na mesma medida (“${X.nome}”)`, fonte: JOGO }),
-    distingue: segunda ? null : F('dist', { tipo: 'sugere', texto: lado ? (A.k.papel === 'opA' ? 'Para distinguir as duas na vida concreta: passe um dia como se já tivesse escolhido o primeiro caminho e outro como se tivesse escolhido o segundo. Anote qual das duas diferenças incomodou de verdade.' : 'Para distinguir as duas na vida concreta: conte à outra pessoa qual dessas diferenças você nota mais, e pergunte qual ela nota. O jogo não responde por ela.') : `Para distinguir as duas na vida concreta: ${V.dist}.`, casas: [A.casa, B.casa], ancoras: [], regra: 'teste pequeno que separa as duas hipóteses', fonte: JOGO }),
+    alternativa: lado ? outraDiferenca() : F('alt', { tipo: 'sugere', texto: `Outra leitura possível: que ${V.alt}.`, casas: [A.casa, B.casa], ancoras: anc([A, B], t.eixo), regra: `hipótese contrária na mesma medida (“${X.nome}”)`, fonte: JOGO }),
+    distingue: F('dist', { tipo: 'sugere', texto: lado ? (A.k.papel === 'opA' ? 'Para distinguir as duas na vida concreta: passe um dia como se já tivesse escolhido o primeiro caminho e outro como se tivesse escolhido o segundo. Anote qual das duas diferenças incomodou de verdade.' : 'Para distinguir as duas na vida concreta: conte à outra pessoa qual dessas diferenças você nota mais, e pergunte qual ela nota. O jogo não responde por ela.') : `Para distinguir as duas na vida concreta: ${V.dist}.`, casas: [A.casa, B.casa], ancoras: [], regra: 'teste pequeno que separa as duas hipóteses', fonte: JOGO }),
     pergunta: F('perg', { tipo: 'sugere', texto: V.p[tema], casas: [A.casa, B.casa], ancoras: anc([A, B], t.eixo), regra: `pergunta da medida “${X.nome}”${tema === 'geral' ? '' : ', no tema que você escolheu'}`, fonte: JOGO }),
     experimento: F('exp', { tipo: 'sugere', texto: BASE[guia.id].exp, casas: [guia.casa], ancoras: [], regra: 'experiência pequena e reversível ligada à carta de direção', fonte: JOGO }) };
 }

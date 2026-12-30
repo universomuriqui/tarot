@@ -1,5 +1,6 @@
 // Matéria da mesa: geometria da carta com espessura e flexão, papel com verniz localizado, madeira, tecido e luz de fim de tarde.
 import * as THREE from 'three';
+import { bordado } from './bordado';
 import { ALT, LARG } from './tipos';
 export const ESP = 0.0042, RAIO = 0.042; // 0,42 mm; canto de 4,2 mm
 /** uma só malha: face (lado 0), verso (1) e borda (2) */
@@ -9,7 +10,14 @@ export function geometriaCarta(nx = 10, ny = 16) {
   const meia = (y: number) => { const d = Math.abs(y) - (h - RAIO); return d <= 0 ? w : w - RAIO + Math.sqrt(Math.max(0, RAIO * RAIO - d * d)); };
   for (const s of [1, -1]) { const b = p.length / 3; for (const y of ys) { const m = meia(y); for (let i = 0; i <= nx; i++) { const x = -m + (2 * m * i) / nx; p.push(x, (s * ESP) / 2, -y); n.push(0, s, 0); uv.push(s > 0 ? x / LARG + 0.5 : 0.5 - x / LARG, y / ALT + 0.5); l.push(s > 0 ? 0 : 1); } }
     for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i, c = a + nx + 1; if (s > 0) ix.push(a, a + 1, c, a + 1, c + 1, c); else ix.push(a, c, a + 1, a + 1, c, c + 1); } }
-  const volta: [number, number][] = []; for (const y of ys) volta.push([meia(y), y]); for (let j = ys.length - 1; j >= 0; j--) volta.push([-meia(ys[j]), ys[j]]); const b = p.length / 3;
+  // As duas pontas do corte precisam dos mesmos vértices da face,
+  // senão a ponte do embaralhamento abre uma fresta triangular na borda.
+  const volta: [number, number][] = [];
+  for (const y of ys) volta.push([meia(y), y]);
+  for (let i = 1; i < nx; i++) volta.push([meia(h) * (1 - 2*i/nx), h]);
+  for (let j = ys.length - 1; j >= 0; j--) volta.push([-meia(ys[j]), ys[j]]);
+  for (let i = 1; i < nx; i++) volta.push([meia(-h) * (2*i/nx - 1), -h]);
+  const b = p.length / 3;
   volta.forEach(([x, y], i) => { const [xa, ya] = volta[(i + volta.length - 1) % volta.length], [xb, yb] = volta[(i + 1) % volta.length], tx = xb - xa, ty = yb - ya, q = Math.hypot(tx, ty) || 1; for (const s of [1, -1]) { p.push(x, (s * ESP) / 2, -y); n.push(ty / q, 0, tx / q); uv.push(i / volta.length, s * 0.5 + 0.5); l.push(2); } });
   for (let i = 0; i < volta.length; i++) { const a = b + i * 2, c = b + ((i + 1) % volta.length) * 2; ix.push(a, a + 1, c, a + 1, c + 1, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('lado', new THREE.Float32BufferAttribute(l, 1)); g.setIndex(ix); g.computeBoundingSphere(); return g;
@@ -44,14 +52,33 @@ export function materialCarta(u: UnisCarta, o: { instanciado?: boolean; fino?: b
         kc+=vec3(1.,.74,.30)*ou*fx*.40; }
       else { // Miolo do papel e duas lâminas prensadas, filtradas à distância.
         float fibra=nc(vec2(vMm.x*.9+vMm.y*.63,vSem*17.));
-        float lamina=smoothstep(.20,.48,abs(vUvc.y-.5));
-        kc=mix(vec3(.48,.31,.16),pap,lamina)*(.79+.30*fibra);
+        float lamina=mix(.56,smoothstep(.17,.45,abs(vUvc.y-.5)),1.-smoothstep(.4,1.25,fwidth(vUvc.y)));
+        kc=mix(vec3(.46,.29,.15),pap,lamina)*(.73+.32*fibra);
        }
       tinta_ = vLado<1.5 ? 1.-smoothstep(.02,.30,dot(kc,vec3(.3,.59,.11))) : 0.;
-      ${o.instanciado ? '' : `if(vLado<.5&&uFoco.w>.001){ vec2 d=(vec2(vUvc.x,1.-vUvc.y)-uFoco.xy)*vec2(${(LARG / ALT).toFixed(4)},1.); float q=length(d); float den=1.-smoothstep(uFoco.z*.75,uFoco.z*1.35,q); float anel=smoothstep(.012,.0,abs(q-uFoco.z*1.05)); kc=mix(kc,kc*(.66+.62*den),uFoco.w*.85); kc+=vec3(.95,.38,.10)*anel*uFoco.w*.6; }`}
+      ${o.instanciado ? '' : `if(vLado<.5&&uFoco.w>.001){ vec2 d=(vec2(vUvc.x,1.-vUvc.y)-uFoco.xy)*vec2(${(LARG / ALT).toFixed(4)},1.); float q=length(d); float den=1.-smoothstep(uFoco.z*.75,uFoco.z*1.35,q); float anel=1.-smoothstep(.002,.006+fwidth(q),abs(q-uFoco.z*1.05)); kc=mix(kc,kc*(.49+.64*den),uFoco.w*.85); kc+=vec3(.95,.38,.10)*anel*uFoco.w*.6; }`}
       ${o.instanciado ? '' : `if(vLado<.5&&uImp<.999){ float lu=dot(kc,vec3(.3,.59,.11)), tr=1.-smoothstep(.035,.11,lu), qt=smoothstep(-.03,.05,kc.r-kc.b); float y=1.-vUvc.y+(nc(vMm*vec2(.10,.35))-.5)*.16+(nc(vMm*vec2(1.6,.5))-.5)*.05, fz=uImp*3.; float a1=smoothstep(0.,.07,fz*1.22-y-.04), a2=smoothstep(0.,.10,(fz-.85)*1.10-y-.04), a3=smoothstep(0.,.10,(fz-1.75)*1.10-y-.04); float gr=step(.12,nc(vMm*vec2(5.,2.3))+a2*.5); vec3 pr=mix(pap,kc,(1.-tr)*mix(a3,a2*gr,qt)); pr=mix(pr,kc,tr*a1); float rolo=exp(-pow((fz*1.22-y-.04)*16.,2.))+.7*exp(-pow(((fz-.85)*1.10-y-.04)*16.,2.))+.7*exp(-pow(((fz-1.75)*1.10-y-.04)*16.,2.)); kc=pr*(1.+.22*rolo); tinta_=max(tinta_*a1,rolo*.8); }`}
-      kc*=1.-uApaga*.62; diffuseColor.rgb*=kc;`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*uMao*.34;').replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness; roughnessFactor=mix(mix(roughnessFactor,.27,tinta_*.85),.32,ouro_); ${o.fino === false ? '' : 'roughnessFactor+=.10*(nc(vMm*2.6)-.5);'}`)
+      if(vLado<1.5){
+        // Rebaixo do corte no papel, visível também no verso do maço.
+        vec2 borda=abs(vMm)-vec2(30.8,55.8);
+        float corte=4.2-length(max(borda,0.))-min(0.,max(borda.x,borda.y));
+        float aa=max(.05,fwidth(corte));
+        float fio=1.-smoothstep(.1,.38+aa,abs(corte-.92));
+        kc*=.80+.20*smoothstep(.0,1.3+aa,corte);
+        kc+=vec3(.135,.085,.028)*fio;
+        ${o.instanciado ? '' : `float gr=nc(vMm*vec2(1.65,3.1)+vSem)-.5;
+        float per=1.-smoothstep(.25,1.15,length(fwidth(vMm)));
+        kc*=1.+.185*per*gr*(1.-tinta_*.7);
+        if(vLado<.5){
+          // Uma marca de pressão delicada em volta da chapa, fora da cena impressa.
+          float orla=min(31.5-abs(vMm.x),min(56.5-vMm.y,47.5+vMm.y));
+          float baixo=1.-smoothstep(.05,aa+.34,abs(orla+.42));
+          float alto=1.-smoothstep(.07,aa+.38,abs(orla+1.02));
+          kc*=1.+(.145*alto-.26*baixo)*per;
+        }`}
+      }
+      kc*=1.-uApaga*.85; diffuseColor.rgb*=kc;`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*uMao*.38;').replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness; roughnessFactor=mix(mix(roughnessFactor,.27,tinta_*.85),.32,ouro_); ${o.fino === false ? '' : 'roughnessFactor+=.10*(nc(vMm*2.6)-.5);'}`)
       .replace('#include <normal_fragment_maps>', o.fino === false ? '' : `{ vec2 g=vMm*vec2(9.,5.5); float a=nc(g), bx=nc(g+vec2(.6,0.)), bz=nc(g+vec2(0.,.6)); vec3 t1=normalize(dFdx(-vViewPosition)); vec3 t2=normalize(cross(normal,t1)); normal=normalize(normal+((a-bx)*t1+(a-bz)*t2)*.05*(1.-tinta_*.7)); }`);
   };
   m.customProgramCacheKey = () => 'carta' + (o.instanciado ? 'i' : 'u') + (o.fino === false ? 'b' : 'f'); return m;
@@ -66,20 +93,79 @@ vec3 poca(vec2 p){
   vec2 eixo=vec2(.84,-.54);
   vec2 v=vec2(dot(d,eixo)*.87,dot(d,vec2(-eixo.y,eixo.x))*1.17);
   float foco=exp(-dot(v,v)*1.15);
-  return mix(vec3(.135,.18,.245),vec3(1.39,1.26,1.13),foco);
+  return mix(vec3(.12,.17,.27),vec3(1.18,1.15,1.08),foco);
 }`;
-/** tecido tingido, trama visível só de perto, barra bordada */
+
+// A trama fica numa amostra repetível, com filtro de distância da própria GPU.
+// R guarda os fios, G o grão e B a variação de tensão entre eles.
+function trama() {
+  const n = 256, canais = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = 4 * (y * n + x), cruza = ((x >> 2) + (y >> 2)) % 2;
+    const fibra = (cruza ? x : y) % 4;
+    canais[i] = fibra === 1 ? 220 : fibra === 3 ? 48 : 123;
+    canais[i+1] = h2(x,y)*255;
+    canais[i+2] = (h2(x >> 2, 5) + h2(y >> 2, 8)) * 127;
+    canais[i+3] = 255;
+  }
+  const textura = new THREE.DataTexture(canais, n, n);
+  textura.minFilter = THREE.LinearMipmapLinearFilter; textura.magFilter = THREE.LinearFilter;
+  textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
+  textura.generateMipmaps = textura.needsUpdate = true;
+  return textura;
+}
+
+/** Veludo índigo, barra de fio duplo e roseta no centro da mesa. */
 export function materialTecido() {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0, envMapIntensity: 0.35 });
+  const m = new THREE.MeshStandardMaterial({ roughness: .95, envMapIntensity: .28 });
+  const rosa = new THREE.CanvasTexture(bordado()), fios = trama();
+  m.addEventListener('dispose', () => { rosa.dispose(); fios.dispose(); });
+  m.userData.uMeio = { value: new THREE.Vector2(5, 3.4) };
+  m.userData.uPoca = { value: new THREE.Vector3(0, 0, 5) };
+  m.userData.uRoseta = { value: 1 };
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 uVelas[6]; vec3 velas(vec2 p){ vec3 a=vec3(0.); for(int i=0;i<6;i++){ vec2 d=p-uVelas[i].xy; float q=dot(d,d); a+=uVelas[i].z*(exp(-q*3.6)*1.5+exp(-q*.55)*.55); } return vec3(1.)+a*vec3(1.75,.92,.36); } ${luzDaMesa} varying vec2 vT; uniform vec2 uMeio; float hc(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float nc(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hc(i),hc(i+vec2(1,0)),f.x),mix(hc(i+vec2(0,1)),hc(i+vec2(1,1)),f.x),f.y); }`)
-      .replace('#include <map_fragment>', `float n=nc(vT*1.1)*.6+nc(vT*4.3)*.4; vec3 k=mix(vec3(.013,.030,.050),vec3(.024,.054,.080),n); vec2 tr=vT*vec2(64.,64.); float per=clamp(1.-length(fwidth(tr))*2.6,0.,1.); float fio=mix(.5,abs(sin(tr.x*3.1416))*step(.5,fract(tr.y*.5+floor(tr.x)*.5))+abs(sin(tr.y*3.1416))*step(.5,1.-fract(tr.y*.5+floor(tr.x)*.5)),per); k*=.78+.44*fio;
-      vec2 d=uMeio-abs(vT); float b=min(d.x,d.y); float al=d.x<d.y?vT.y:vT.x; float aa=fwidth(b)*1.2; float l1=smoothstep(aa,0.,abs(b-.34)-.012)+smoothstep(aa,0.,abs(b-.62)-.012); float zz=abs(fract(al*2.6)-.5)*2.; float l2=smoothstep(aa,0.,abs(b-.48-(zz-.5)*.16)-.013); float pt=.72+.28*step(.35,fract(al*26.)); k=mix(k,vec3(.50,.135,.045),clamp(l1,0.,1.)*pt*.85); k=mix(k,vec3(.55,.33,.075),clamp(l2,0.,1.)*pt*.85); diffuseColor.rgb*=k*poca(vT)*velas(vT);`)
-      .replace('#include <normal_fragment_maps>', `{ vec2 g=vT*vec2(64.,64.)*3.1416; float per2=clamp(1.-length(fwidth(vT*64.))*2.6,0.,1.); vec3 t1=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz), t2=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz); normal=normalize(normal+(t1*cos(g.x)+t2*cos(g.y))*.16*per2+(t1*(nc(vT*2.)-.5)+t2*(nc(vT*2.+7.)-.5))*.10); }`);
-    s.uniforms.uMeio = m.userData.uMeio; s.uniforms.uPoca = m.userData.uPoca; s.uniforms.uVelas = pocas;
-  }; m.userData.uMeio = { value: new THREE.Vector2(5, 3.4) }; m.userData.uPoca = { value: new THREE.Vector3(0, 0, 5) }; return m;
+      ${luzDaMesa}
+      varying vec2 vT;
+      uniform vec2 uMeio;
+      uniform sampler2D uRosa, uTrama;
+      uniform float uRoseta;
+      uniform vec3 uVelas[6];
+      vec3 velas(vec2 p) {
+        vec3 a=vec3(0.);
+        for(int i=0;i<6;i++){
+          vec2 d=p-uVelas[i].xy;
+          float q=dot(d,d);
+          a+=uVelas[i].z*(exp(-q*4.8)*1.5+exp(-q*.9)*.30);
+        }
+        return vec3(1.)+a*vec3(1.50,.63,.15);
+      }
+      float costura(float x,float largura,float aa) {
+        return 1.-smoothstep(max(0.,largura-aa),largura+aa,abs(x));
+      }`)
+      .replace('#include <map_fragment>', `
+        vec3 fio=texture2D(uTrama,vT*.64).rgb-.5;
+        vec3 veio=texture2D(uTrama,vT*vec2(.092,.12)+.21).rgb-.5;
+        float vinco=sin(vT.x*2.3+vT.y*.9+sin(vT.y*3.))*sin(vT.y*1.6-vT.x*.7);
+        vec3 k=mix(vec3(.010,.020,.055),vec3(.021,.055,.106),.52+vinco*.36+veio.b*.25);
+        float textura=1.+dot(fio,vec3(.28,.23,.19))+.13*veio.g;
+        vec2 d=uMeio-abs(vT);
+        float b=min(d.x,d.y), al=d.x<d.y?vT.y:vT.x;
+        float aa=max(.0003,fwidth(b)*.68);
+        float ouro=texture2D(uRosa,vT/2.56+.5).a*uRoseta;
+        float barra=costura(b-.305,.012,aa)+costura(b-.57,.009,aa)+.53*costura(b-.61,.004,aa);
+        float losango=abs(fract(al*2.35)-.5)*.32+abs(b-.44);
+        float flor=costura(losango-.116,.008,aa)+.8*costura(losango,.04,aa);
+        k=mix(k,vec3(.26,.104,.035),clamp(.72*flor,0.,1.));
+        k=mix(k,vec3(.42,.242,.076),clamp(.72*barra+.80*ouro,0.,1.));
+        diffuseColor.rgb*=k*textura*poca(vT)*velas(vT);`)
+      .replace('#include <normal_fragment_maps>', `
+        vec3 inclinacao=(viewMatrix*vec4(veio.g+fio.r,0.,veio.b+fio.g,0.)).xyz;
+        normal=normalize(normal+inclinacao*.11);`);
+    Object.assign(s.uniforms, m.userData, { uVelas: pocas, uTrama: { value: fios }, uRosa: { value: rosa } });
+  };
+  return m;
 }
 /** jacarandá encerado */
 export function materialMadeira() {
@@ -88,7 +174,7 @@ export function materialMadeira() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=(modelMatrix*vec4(position,1.)).xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 uVelas[6]; vec3 velas(vec2 p){ vec3 a=vec3(0.); for(int i=0;i<6;i++){ vec2 d=p-uVelas[i].xy; float q=dot(d,d); a+=uVelas[i].z*(exp(-q*3.6)*1.5+exp(-q*.55)*.55); } return vec3(1.)+a*vec3(1.75,.92,.36); } ${luzDaMesa} varying vec2 vT; float hc(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float nc(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hc(i),hc(i+vec2(1,0)),f.x),mix(hc(i+vec2(0,1)),hc(i+vec2(1,1)),f.x),f.y); } float gv=0.;`)
-      .replace('#include <map_fragment>', `float tab=floor(vT.y/1.9+.35); vec2 q=vec2(vT.x*.55+hc(vec2(tab,2.))*9.,vT.y*2.1); float o=nc(vec2(q.x*.8,q.y*.55+tab*7.))*5.+nc(vec2(q.x*2.2,q.y*3.))*.9; float an=abs(fract(q.y*1.9+o)-.5)*2.; gv=smoothstep(.15,.95,an); float po=nc(vec2(vT.x*3.,vT.y*85.))*nc(vec2(vT.x*1.3,vT.y*22.)); vec3 k=mix(vec3(.030,.011,.006),vec3(.135,.052,.024),gv*.75+.25*po); k*=.75+.5*hc(vec2(tab,5.)); float jt=smoothstep(.012,.0,abs(fract(vT.y/1.9+.35)-.0)*1.9); k*=1.-.75*jt; diffuseColor.rgb*=k*poca(vT)*velas(vT);`)
+      .replace('#include <map_fragment>', `float tab=floor(vT.y/1.9+.35); vec2 q=vec2(vT.x*.55+hc(vec2(tab,2.))*9.,vT.y*2.1); float o=nc(vec2(q.x*.8,q.y*.55+tab*7.))*5.+nc(vec2(q.x*2.2,q.y*3.))*.9; float an=abs(fract(q.y*2.3+o+nc(q*vec2(.6,16.))*.28)-.5)*2.; gv=smoothstep(.15,.95,an); float po=nc(vec2(vT.x*3.,vT.y*85.))*nc(vec2(vT.x*1.3,vT.y*22.)); vec3 k=mix(vec3(.030,.011,.006),vec3(.135,.052,.024),gv*.49+.51*po); k*=.56+.35*hc(vec2(tab,5.)); float jt=smoothstep(.012,.0,abs(fract(vT.y/1.9+.35)-.0)*1.9); k*=1.-.75*jt; diffuseColor.rgb*=k*poca(vT)*velas(vT);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness+.18*(nc(vec2(vT.x*4.,vT.y*60.))-.5)+.12*(1.-gv);'); s.uniforms.uPoca = m.userData.uPoca; s.uniforms.uVelas = pocas;
   }; m.userData.uPoca = { value: new THREE.Vector3(0, 0, 5) }; return m;
 }

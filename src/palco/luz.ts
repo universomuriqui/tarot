@@ -28,10 +28,14 @@ export class Luz {
   constructor() {
     const G = this.velasG, L = <T extends { dispose(): void }>(x: T) => (this.lixo.push(x), x);
     // cera, com escorridos, e pires de latão
-    const pf = [[0, 0], [1.08, 0], [1.0, 0.05], [0.97, 0.5], [1.0, 0.9], [0.98, 0.965], [0.82, 1.0], [0.4, 0.965], [0, 0.955]].map(([r, y]) => new THREE.Vector2(r * R_VELA, y)), cera = L(new THREE.LatheGeometry(pf, 22)); { const p = cera.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i), k = 1 + 0.07 * Math.max(0, Math.sin(a * 3 + 1.3)) * y * y + 0.05 * Math.sin(a * 5) * y; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } cera.computeVertexNormals(); }
+    const pf = [[0, 0], [1.08, 0], [1.0, 0.05], [0.98, 0.31], [0.97, 0.48], [.98,.65], [.98,.76], [1.0, 0.9], [0.98, 0.965], [0.82, 1.0], [0.4, 0.965], [0, 0.955]].map(([r, y]) => new THREE.Vector2(r * R_VELA, y)), cera = L(new THREE.LatheGeometry(pf, 22)); { const p = cera.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i), k = 1 + 0.07 * Math.max(0, Math.sin(a * 3 + 1.3)) * y * y + 0.05 * Math.sin(a * 5) * y; const gota = Math.max(0,Math.cos(4*a+.9)) ** 6;
+      const cume = .48 + .25 * Math.sin(a * 3 + .4), escorre = gota * THREE.MathUtils.smoothstep(y, cume - .06, cume + .08);
+      p.setXYZ(i, p.getX(i) * (k + .13 * escorre), y - .033 * gota * (y ** 5), p.getZ(i) * (k + .13 * escorre)); } cera.computeVertexNormals(); }
     this.fa = new THREE.InstancedBufferAttribute(new Float32Array(N_VELAS), 1); this.fa.setUsage(THREE.DynamicDrawUsage); cera.setAttribute('fa', this.fa);
-    const mc = L(new THREE.MeshStandardMaterial({ color: '#d9c7a2', roughness: 0.55, envMapIntensity: 0.6 })); mc.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fa; varying float vF; varying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fa; vY=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vF; varying float vY;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(1.,.36,.09)*vF*(.05+1.15*smoothstep(.45,1.,vY)*smoothstep(.45,1.,vY));'); };
-    const velas = new THREE.InstancedMesh(cera, mc, N_VELAS), pires = new THREE.InstancedMesh(L(new THREE.LatheGeometry([[0, 0], [0.15, 0], [0.185, 0.028], [0.178, 0.034], [0.145, 0.012], [0, 0.012]].map(([a, b]) => new THREE.Vector2(a, b)), 26)), L(new THREE.MeshStandardMaterial({ color: '#a5762f', roughness: 0.34, metalness: 1, envMapIntensity: 1.1 })), N_VELAS), pavio = new THREE.InstancedMesh(L(new THREE.CylinderGeometry(0.005, 0.006, 0.05, 5)), L(new THREE.MeshStandardMaterial({ color: '#15100e', roughness: 1 })), N_VELAS);
+    const mc = L(new THREE.MeshStandardMaterial({ color: '#d9c7a2', roughness: 0.55, envMapIntensity: 0.6 })); mc.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fa; varying float vF; varying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fa; vY=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vF; varying float vY;')
+      .replace('#include <map_fragment>', 'diffuseColor.rgb*=.65+.35*smoothstep(.0,.18,vY);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(1.,.30,.05)*vF*(.025+1.5*pow(smoothstep(.45,1.,vY),2.7));'); };
+    const velas = new THREE.InstancedMesh(cera, mc, N_VELAS), pires = new THREE.InstancedMesh(L(new THREE.LatheGeometry([[0, 0], [.134, 0], [.17,.016], [.185, .031], [.18,.042], [.173,.04], [.16,.025], [.145,.022], [.14,.018], [.115,.018], [.11,.031], [.1,.03], [.094,.014], [0,.012]].map(([a, b]) => new THREE.Vector2(a, b)), 26)), L(new THREE.MeshStandardMaterial({ color: '#c19558', roughness: 0.29, metalness: .92, envMapIntensity: 1.1 })), N_VELAS), pavio = new THREE.InstancedMesh(L(new THREE.CylinderGeometry(0.004, 0.005, 0.045, 6)), L(new THREE.MeshStandardMaterial({ color: '#15100e', roughness: 1 })), N_VELAS);
     // chama: gota recortada como na xilogravura, com halo em volta
     const q = L(new THREE.PlaneGeometry(1, 1)); this.fb = new THREE.InstancedBufferAttribute(new Float32Array(N_VELAS), 1); this.fb.setUsage(THREE.DynamicDrawUsage); q.setAttribute('fa', this.fb);
     this.chamas = new THREE.InstancedMesh(q, L(new THREE.ShaderMaterial(soma({ uniforms: { uT: this.uT, uS: this.uSopro }, vertexShader: `attribute float fa; uniform float uS; varying vec2 v; varying float f; varying float s; void main(){ v=position.xy*2.; f=fa; s=float(gl_InstanceID); vec4 c=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.); float es=instanceMatrix[0][0]; vec3 d=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), u=normalize(vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])+vec3(0.,.9,0.)); float k=1.5*es*(1.+.22*uS); vec3 p=c.xyz+(d*position.x+u*position.y)*k+u*.055*es; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, fragmentShader: `uniform float uT,uS; varying vec2 v; varying float f; varying float s; float h(float n){ return fract(sin(n)*43758.5453); } float n1(float x){ float i=floor(x), g=fract(x); g=g*g*(3.-2.*g); return mix(h(i),h(i+1.),g); }
@@ -67,7 +71,12 @@ export class Luz {
     for (let i = 0; i < 7; i++) { const u = { uT: { value: 0 }, uPx: this.uPx, uInv: { value: 1 }, uK: { value: 0 }, uM: { value: new THREE.Matrix4() } }, p = new THREE.Points(ge, L(new THREE.ShaderMaterial(soma({ uniforms: u, vertexShader: vs, fragmentShader: fs })))); p.frustumCulled = false; p.renderOrder = 7; p.visible = false; this.emis.push({ p, u, t: 0, dur: 0, m: null }); this.g.add(p); }
     // brilho em volta da carta
     const ga = L(new THREE.PlaneGeometry(LARG + 1.0, ALT + 1.0).rotateX(-Math.PI / 2)); this.aF = new THREE.InstancedBufferAttribute(new Float32Array(MAX_AURA), 1); this.aC = new THREE.InstancedBufferAttribute(new Float32Array(MAX_AURA * 3), 3); this.aF.setUsage(THREE.DynamicDrawUsage); this.aC.setUsage(THREE.DynamicDrawUsage); ga.setAttribute('af', this.aF); ga.setAttribute('ac', this.aC);
-    this.auras = new THREE.InstancedMesh(ga, L(new THREE.ShaderMaterial(soma({ uniforms: { uT: this.uT }, vertexShader: 'attribute float af; attribute vec3 ac; varying vec2 v; varying float f; varying vec3 c; void main(){ v=position.xz; f=af; c=ac; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: `uniform float uT; varying vec2 v; varying float f; varying vec3 c; void main(){ vec2 d=abs(v)-vec2(${(LARG / 2 - 0.05).toFixed(3)},${(ALT / 2 - 0.05).toFixed(3)}); float q=length(max(d,0.))+min(max(d.x,d.y),0.)-.05; if(q<-.02) discard; float b=smoothstep(.45,.22,q); float a=(exp(-max(q,0.)*26.)*.62+exp(-max(q,0.)*7.5)*.34)*b*f*(1.+.10*sin(uT*2.1)); gl_FragColor=vec4(c*a,a*.12); }` }))), MAX_AURA); this.auras.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.auras.frustumCulled = false; this.auras.renderOrder = 2; this.auras.count = 0; this.g.add(this.auras);
+    this.auras = new THREE.InstancedMesh(ga, L(new THREE.ShaderMaterial(soma({ uniforms: { uT: this.uT }, vertexShader: 'attribute float af; attribute vec3 ac; varying vec2 v; varying float f; varying vec3 c; void main(){ v=position.xz; f=af; c=ac; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: `uniform float uT; varying vec2 v; varying float f; varying vec3 c; void main(){ vec2 d=abs(v)-vec2(${(LARG / 2 - 0.05).toFixed(3)},${(ALT / 2 - 0.05).toFixed(3)}); float q=length(max(d,0.))+min(max(d.x,d.y),0.)-.05; if(q<-.02) discard; float b=1.-smoothstep(.17,.35,q);
+      float borda=1.-smoothstep(.002,.009+fwidth(q),abs(q-.017));
+      float a=(exp(-max(q,0.)*30.)*.47+exp(-max(q,0.)*9.5)*.23+.58*borda)*b*f*(1.+.065*sin(uT*1.8)); gl_FragColor=vec4(c*a,a*.12); }` }))), MAX_AURA); // A carta fechada gira o plano luminoso em 180°. Desenhar também seu verso.
+    (this.auras.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
+    (this.auras.material as THREE.ShaderMaterial).forceSinglePass = true;
+    this.auras.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.auras.frustumCulled = false; this.auras.renderOrder = 2; this.auras.count = 0; this.g.add(this.auras);
     this.f[PILOTO] = this.alvo[PILOTO] = 1; this.por();
   }
   /** detalhe por aparelho */
@@ -85,7 +94,9 @@ export class Luz {
   /** centelhas do elemento, presas à carta: sobem, caem ou giram na direção de quem lê */
   soltar(k: Elemento, m: THREE.Matrix4, inv = false) { const e = this.emis[this.vez++ % this.emis.length]; e.m = m; e.t = 0; e.dur = k === 'giz' ? 0.9 : 3.1; e.u.uK.value = TIPOS.indexOf(k); e.u.uInv.value = inv ? -1 : 1; e.u.uT.value = 0; e.p.visible = true; }
   comecar() { this.n = 0; }
-  aura(m: THREE.Matrix4, forca: number, c: [number, number, number], alta: boolean) { if (this.n >= MAX_AURA || forca < 0.004) return; _b.copy(m).multiply(alta ? _baixo : _rente); this.auras.setMatrixAt(this.n, _b); this.aF.setX(this.n, forca); this.aC.setXYZ(this.n++, c[0], c[1], c[2]); }
+  aura(m: THREE.Matrix4, forca: number, c: [number, number, number], alta: boolean) { if (this.n >= MAX_AURA || forca < 0.004) return; _b.copy(m).multiply(alta ? _baixo : _rente); // Com o verso para cima, o eixo Y local aponta para baixo do tecido.
+    if (!alta) _b.elements[13] = Math.max(.002, _b.elements[13]);
+    this.auras.setMatrixAt(this.n, _b); this.aF.setX(this.n, forca); this.aC.setXYZ(this.n++, c[0], c[1], c[2]); }
   fechar() { this.auras.count = this.n; this.auras.instanceMatrix.needsUpdate = this.aF.needsUpdate = this.aC.needsUpdate = true; }
   /** um arco de luz de carta em carta; p vai de 0 ao número de saltos */
   costura(pts: THREE.Vector3[] | null) {
@@ -100,9 +111,14 @@ export class Luz {
     for (const e of this.emis) if (e.p.visible) { e.t += dt; if (e.t > e.dur || !e.m) { e.p.visible = false; e.m = null; continue; } e.u.uT.value = e.t; e.u.uM.value.copy(e.m); at = true; } if (at || ar > 0.001) this.por(); return at;
   }
   get relogio() { return this.uT; }
+  aquietar() {
+    this.f.set(this.alvo); this.uAr.value = 0; this.movendo = false;
+    this.esta.forEach((p, i) => p.copy(this.vai[i]));
+    this.assentarVelas(); this.apagarCentelhas(); this.por();
+  }
   apagarCentelhas() { for (const e of this.emis) { e.p.visible = false; e.m = null; } }
   /** compila tudo de uma vez, antes de a mesa entrar em cena */
   mostrarTudo(s: boolean) { for (const e of this.emis) e.p.visible = s; if (s) { this.auras.count = 1; } else this.auras.count = this.n; }
   dispor() { this.costura(null); this.lixo.forEach((x) => x.dispose()); this.g.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); }); }
 }
-const _b = new THREE.Matrix4(), _baixo = new THREE.Matrix4().makeTranslation(0, -0.009, 0), _rente = new THREE.Matrix4().makeTranslation(0, -0.0008, 0);
+const _b = new THREE.Matrix4(), _baixo = new THREE.Matrix4().makeTranslation(0, -0.009, 0), _rente = new THREE.Matrix4().makeTranslation(0, 0, 0);
